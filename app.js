@@ -5,6 +5,10 @@ const pic=p=>`img/${p==='cc'?'cow':p}.jpg`;
 const title=p=>p==='cc'?'Корова и кошка':POSES[p].n;
 const plural=(n,a,b,c)=>{const x=n%100,y=n%10;return n+' '+(x>10&&x<15?c:y===1?a:y>1&&y<5?b:c)};
 const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+// iOS в установленном приложении занижает высоту страницы без прокрутки, поэтому берём высоту самого экрана
+if(navigator.standalone===true){
+  const root=document.documentElement,fit=()=>{const wide=matchMedia('(orientation: landscape)').matches,a=screen.width,b=screen.height;root.style.setProperty('--screen-h',(wide?Math.min(a,b):Math.max(a,b))+'px')};
+  root.classList.add('ios-app');fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300))}
 const BY='<p class="by">Created by Irina Dobroslavskaya</p>';
 // Записи хранятся только в телефоне
 const KEY='hvoya.v1';

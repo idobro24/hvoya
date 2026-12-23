@@ -147,3 +147,7 @@ figure{margin:22px 0 0}figure img{width:100%;border-radius:16px}figcaption{color
 body[data-tab=home].down{--s1:#0f1a1280;--s2:#0f1a1299}
 /* Вырез и строка состояния iPhone, когда приложение стоит на телефоне */
 main,#over{padding-top:env(safe-area-inset-top)}
+/* Приложение на экране «Домой» iPhone: всё закреплённое считается от настоящей высоты экрана */
+.ios-app body::before,.ios-app #over,.ios-app #sheet{bottom:auto;height:var(--screen-h)}
+.ios-app nav{--nav-h:calc(55px + max(6px,env(safe-area-inset-bottom)));top:calc(var(--screen-h) - var(--nav-h));bottom:auto;height:var(--nav-h)}
+.ios-app main{min-height:var(--screen-h)}
