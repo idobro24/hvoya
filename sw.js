@@ -1,0 +1,14 @@
+// Работа без интернета. При каждом обновлении меняйте номер здесь и ?v= в index.html.
+const CACHE = 'hvoya-v1';
+const FILES = ["./", "index.html", "style.css", "poses.js", "sound.js", "app.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "music-tongue.mp3", "music-kalimba.mp3", "img/angle.jpg", "img/anja.jpg", "img/anja2.jpg", "img/arch.jpg", "img/bend.jpg", "img/bend2.jpg", "img/bharad.jpg", "img/boat.jpg", "img/bridge.jpg", "img/butterfly.jpg", "img/cat.jpg", "img/chair.jpg", "img/child.jpg", "img/cobra.jpg", "img/cow.jpg", "img/cowface.jpg", "img/cowface2.jpg", "img/dancer.jpg", "img/dog.jpg", "img/eagle.jpg", "img/eight.jpg", "img/fold.jpg", "img/forest.jpg", "img/forward.jpg", "img/gate.jpg", "img/goddess.jpg", "img/half.jpg", "img/halffold.jpg", "img/hand1.jpg", "img/hand2.jpg", "img/hand3.jpg", "img/hand4.jpg", "img/hanuman.jpg", "img/hboat.jpg", "img/heron.jpg", "img/hsplit.jpg", "img/janu.jpg", "img/knees.jpg", "img/konas.jpg", "img/lizard.jpg", "img/lotus.jpg", "img/ltwist.jpg", "img/lunge.jpg", "img/mala.jpg", "img/mountain.jpg", "img/mtwist.jpg", "img/namaste.jpg", "img/palms.jpg", "img/plank.jpg", "img/pyr.jpg", "img/pyr2.jpg", "img/sava.jpg", "img/side.jpg", "img/sit.jpg", "img/skan.jpg", "img/skan2.jpg", "img/sphinx.jpg", "img/split.jpg", "img/staff.jpg", "img/step.jpg", "img/step2.jpg", "img/tblock.jpg", "img/tlunge.jpg", "img/toes.jpg", "img/tree.jpg", "img/tri.jpg", "img/tri2.jpg", "img/turn.jpg", "img/twist.jpg", "img/up.jpg", "img/updog.jpg", "img/wall.jpg", "img/war1.jpg", "img/war3.jpg", "img/warrior.jpg", "img/widea.jpg", "img/wideb.jpg", "img/widec.jpg", "img/wides.jpg"];
+self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('hvoya-') && x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url), font = /^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);
+  if (e.request.method !== 'GET' || u.origin !== location.origin && !font) return;
+  const keep = r => { if (r.ok && r.status === 200 || font && r.type === 'opaque') { const c = r.clone(); caches.open(CACHE).then(x => x.put(e.request, c)); } return r; };
+  const saved = () => caches.open(CACHE).then(c => c.match(e.request, { ignoreSearch: !font }));
+  // Картинки, музыка и шрифты берутся с телефона, код сначала из интернета
+  if (font || /\.(jpg|png|mp3)$/.test(u.pathname)) e.respondWith(saved().then(r => r || fetch(e.request).then(keep)));
+  else e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(keep).catch(() => saved().then(r => r || caches.match('index.html'))));
+});
