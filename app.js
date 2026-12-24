@@ -9,7 +9,6 @@ const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${Str
 if(navigator.standalone===true){
   const root=document.documentElement,fit=()=>{const wide=matchMedia('(orientation: landscape)').matches,a=screen.width,b=screen.height;root.style.setProperty('--screen-h',(wide?Math.min(a,b):Math.max(a,b))+'px')};
   root.classList.add('ios-app');fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300))}
-const BY='<p class="by">Created by Irina Dobroslavskaya</p>';
 // Записи хранятся только в телефоне
 const KEY='hvoya.v1';
 let db={min:10,snd:'forest',log:[],my:[],draft:null,mix:{t:['legs','flex','back'],p:null,m:0}};
@@ -50,7 +49,7 @@ days(){
 };
 function render(top){
   document.body.dataset.tab=tab;
-  view.innerHTML=screens[tab]()+BY;
+  view.innerHTML=screens[tab]();
   document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   if(top)scrollTo(0,0)}
 function open(html){over.innerHTML=html;over.hidden=false;over.scrollTop=0;document.body.style.overflow='hidden';document.body.classList.add('deep')}
