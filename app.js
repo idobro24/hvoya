@@ -49,7 +49,7 @@ days(){
 };
 function render(top){
   document.body.dataset.tab=tab;
-  view.innerHTML=screens[tab]();
+  view.innerHTML='<button class="inf" data-info aria-label="О приложении и связь">i</button>'+screens[tab]();
   document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   if(top)scrollTo(0,0)}
 function open(html){over.innerHTML=html;over.hidden=false;over.scrollTop=0;document.body.style.overflow='hidden';document.body.classList.add('deep')}
@@ -57,6 +57,22 @@ function close(){over.hidden=true;over.innerHTML='';document.body.style.overflow
 function ask(h,p,btns){sheet.innerHTML=`<div role="dialog" aria-modal="true"><h2>${h}</h2><p>${p}</p>${btns.map((b,i)=>`<button class="${i?'ghost':'main'}" data-ask="${i}">${b[0]}</button>`).join('')}</div>`;
   sheet.hidden=false;sheet.onclick=e=>{const b=e.target.closest('[data-ask]');if(b){sheet.hidden=true;btns[b.dataset.ask][1]()}};sheet.querySelector('button').focus()}
 
+// Ник в Telegram без @
+const TG='irish_dobr';
+function info(){
+  sheet.innerHTML=`<div role="dialog" aria-modal="true" aria-label="О приложении" class="about"><h2>О приложении</h2>
+  <p>«Хвоя» помогает спокойно заниматься йогой дома. Включи занятие и повторяй за картинками: гонг подскажет, когда сменить позу.</p>
+  <h3>Связь</h3><p>Есть идея или что-то не работает? Напиши мне.</p>
+  <a class="main tg" href="https://t.me/${TG}" target="_blank" rel="noopener">Написать в Telegram</a>
+  <h3>Как пользоваться</h3>
+  <ul><li><b>Занятия.</b> Выбери готовое или смешанную практику и время: 5, 10 или 20 минут.</li><li><b>Позы.</b> Нажми на позу: там написано, как её делать, как облегчить и кому не подойдёт.</li><li><b>Мои.</b> Собери свой комплекс из любых поз.</li><li><b>Дни.</b> Здесь отмечаются твои занятия.</li><li><b>Звук.</b> Меняется внизу экрана во время занятия.</li></ul>
+  <h3>Твои записи</h3><p>Хранятся только на этом телефоне и никуда не отправляются. Если удалить приложение, они исчезнут.</p>
+  <h3>Береги себя</h3><p>Не терпи боль. При травмах, болезнях или беременности сначала посоветуйся с врачом. Позы для опытных осваивай с инструктором.</p>
+  <button class="ghost" data-ask="0">Закрыть</button><p class="ver">@${TG}. Версия 12</p></div>`;
+  sheet.hidden=false;document.body.style.overflow='hidden';
+  const off=()=>{sheet.hidden=true;document.body.style.overflow=''};
+  sheet.onclick=e=>{if(e.target===sheet||e.target.closest('[data-ask]')){off();sheet.onclick=null;view.querySelector('.inf')?.focus({preventScroll:true})}};
+  sheet.querySelector('.about').scrollTop=0}
 let flowId='';
 function flow(id,keep){const s=SETS[id],y=over.scrollTop,n=s.rounds[db.min];flowId=id;
   open(`<div class="pose"><div class="pad"><button class="ghost" data-close>Назад</button><h1 style="font-size:34px;margin:16px 0 8px">${s.n}</h1><p class="soft">${s.about} Вдох и выдох подсказывают, как входить в позу. Дальше дыши ровно, дыхание не задерживай.</p></div>
@@ -164,6 +180,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.dataset.ask)return;const d=b.dataset,has=k=>k in d;
   if(has('tab')){tab=d.tab;render(true)}
   else if(has('min')){db.min=+d.min;save();render();if(!over.hidden)reflow(1)}
+  else if(has('info'))info();
   else if(has('mix'))mix();
   else if(has('themePick')){const a=db.mix.t,i=a.indexOf(d.themePick);i<0?a.push(d.themePick):a.splice(i,1);uniqNew();mix(1)}
   else if(has('mixNew')){uniqNew();mix(1)}

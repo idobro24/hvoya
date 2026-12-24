@@ -161,3 +161,11 @@ nav::before,nav::after{content:"";position:absolute;z-index:-1;pointer-events:no
 nav::after{left:auto;right:calc((100% - var(--bw))/4);transform:translateX(50%) scaleX(-1)}
 main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}}
 @media(min-width:1000px){nav{--bw:600px}nav button{max-width:150px}}
+/* Кнопка «i» и окно «О приложении» */
+main{position:relative}
+.inf{position:absolute;z-index:1;right:16px;top:calc(env(safe-area-inset-top) + 18px);width:44px;height:44px;border-radius:50%;background:#17231ab3;border:1.5px solid var(--line);font:700 24px/1 Alegreya,Georgia,serif;color:var(--ink);display:grid;place-items:center}
+#sheet .about{max-height:calc(100% - env(safe-area-inset-top) - 24px);overflow-y:auto;overscroll-behavior:contain;gap:10px}
+.about h3{font-size:21px;margin-top:8px}.about p{margin:0}
+.about ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}.about b{font-weight:600}
+.tg{display:grid;place-items:center;text-decoration:none;margin-top:4px}
+.about .ver{text-align:center;font-size:14px;color:var(--soft)}
