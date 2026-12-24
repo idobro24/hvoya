@@ -105,7 +105,7 @@ let P=null,lock=null;
 Sound.onfail=k=>{const b=over.querySelector(`[data-snd=${k}]`);if(b){b.textContent='Нет сети';setTimeout(()=>{b.textContent=Sound.NAMES[k]},4000)}};
 const wake=async on=>{try{if(on)lock=await navigator.wakeLock.request('screen');else{await lock?.release();lock=null}}catch(e){}};
 function start(name,steps){
-  Sound.play(db.snd);Sound.chime();wake(true);
+  Sound.play(db.snd);Sound.chime();wake(true);Sound.warmAll();
   [...new Set(steps.flatMap(s=>s.p==='cc'?['cow','cat']:[s.pic||s.p,POSES[s.p].pic2,POSES[s.p].other].filter(Boolean)))].forEach(p=>{new Image().src=pic(p)});
   P={name,steps,i:0,left:steps[0].sec*1000,run:true,last:performance.now(),spent:0,show:'',warn:false};
   open(`<div class="play"><div class="stage"><img alt=""><img alt=""><button class="x" data-quit>Закончить</button></div><div class="bar"><i></i></div>
@@ -194,6 +194,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{if(e.target.id==='setname'){db.draft.n=e.target.value;save()}});
 render();
+Sound.warm(db.snd);
 // Работа без интернета, только на сайте
 if('serviceWorker' in navigator&&/github\.io$|^localhost$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
