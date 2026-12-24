@@ -1,3 +1,5 @@
+/* Без увеличения экрана двойным нажатием */
+*{touch-action:manipulation}
 /* Хвоя: шалфей, крем, светлое дерево */
 :root,:root[data-theme]{color-scheme:dark;--bg:#141d16;--card:#1b291dA8;--solid:#223021;--ink:#fdf1df;--soft:#dbe2cd;--leaf:#c8d8ae;--onleaf:#1b271b;--line:#fff3e347;--wood:#e0a56c}
 *{box-sizing:border-box;min-width:0}
