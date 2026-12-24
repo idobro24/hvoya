@@ -98,7 +98,7 @@ function builder(keep){
   <h2>${d.p.length?`Порядок, ${fmtMin(mySteps(d))}`:'Выбери позы ниже'}</h2>
   <ol class="steps">${d.p.map((p,i)=>`<li><img src="${pic(p)}" alt=""><b>${title(p)}</b><button data-mv="${i},-1" aria-label="Выше" ${i?'':'disabled'}>↑</button><button data-mv="${i},1" aria-label="Ниже" ${i<d.p.length-1?'':'disabled'}>↓</button><button data-rm="${i}" aria-label="Убрать">×</button></li>`).join('')}</ol>
   <div class="acts"><button class="main" data-saveset ${d.p.length?'':'disabled'}>Сохранить</button>${d.i==null?'':'<button class="ghost" data-delset>Удалить</button>'}</div>
-  <h2>Добавить позу</h2><div class="grid">${['cc',...Object.keys(POSES).filter(k=>k!=='cow'&&k!=='cat')].map(k=>`<button data-add="${k}"><img src="${pic(k)}" alt="" loading="lazy"><span>${title(k)}</span></button>`).join('')}</div></div></div>`);
+  <h2>Добавить позу</h2><div class="grid">${['cc',...Object.keys(POSES).filter(k=>k!=='cow'&&k!=='cat').sort((a,b)=>(POSES[a].g==='Для опытных')-(POSES[b].g==='Для опытных'))].map(k=>`<button data-add="${k}"><img src="${pic(k)}" alt="" loading="lazy"><span>${title(k)}${POSES[k]?.g==='Для опытных'?'<small>для опытных</small>':''}</span></button>`).join('')}</div></div></div>`);
   if(keep)over.scrollTop=y}
 
 // ---- занятие
