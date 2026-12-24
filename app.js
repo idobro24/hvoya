@@ -31,7 +31,7 @@ home(){
   <p class="soft" style="margin-top:20px">Двигайся мягко и не терпи боль: если больно, выйди из позы. При травмах, болезнях или беременности сначала посоветуйся с врачом.</p></div>`},
 poses(){
   const g={};for(const k in POSES)(g[POSES[k].g]??=[]).push(k);
-  return `<div class="pad"><h1>Позы</h1><p class="soft">Нажми на позу, чтобы узнать, как её делать и как облегчить.</p>${Object.entries(g).map(([n,a])=>`<h2>${n}</h2><div class="grid">${a.map(k=>`<button data-pose="${k}"><img src="${pic(k)}" alt="" loading="lazy"><span>${POSES[k].n}</span></button>`).join('')}</div>`).join('')}</div>`},
+  return `<div class="pad"><h1>Позы</h1><p class="soft">Нажми на позу, чтобы узнать, как её делать и как облегчить.</p>${Object.entries(g).sort(([a],[b])=>(a==='Для опытных')-(b==='Для опытных')).map(([n,a])=>`<h2>${n}</h2>${n==='Для опытных'?'<p class="soft">Только после разогрева, а осваивать лучше с инструктором. В готовые занятия эти позы не входят.</p>':''}<div class="grid">${a.map(k=>`<button data-pose="${k}"><img src="${pic(k)}" alt="" loading="lazy"><span>${POSES[k].n}</span></button>`).join('')}</div>`).join('')}</div>`},
 mine(){
   return `<div class="pad"><h1>Мои комплексы</h1><p class="soft">${db.my.length?'Собрано тобой.':'Собери занятие из любимых поз: сколько угодно, в любом порядке.'}</p>
   <div class="list">${db.my.map((m,i)=>`<div class="set"><h3>${esc(m.n)}</h3><p class="soft">${plural(m.p.length,'поза','позы','поз')}, ${fmtMin(mySteps(m))}</p><div class="strip">${m.p.map(p=>`<img src="${pic(p)}" alt="${title(p)}">`).join('')}</div><div class="acts" style="margin-top:0"><button class="main" data-my="${i}">Начать</button><button class="ghost" data-edit="${i}">Изменить</button></div></div>`).join('')}</div>
@@ -84,7 +84,7 @@ function mix(keep){
 const reflow=k=>flowId==='mix'?mix(k):flow(flowId,k);
 let back=null;
 function pose(k){const p=POSES[k];
-  open(`<article class="pose top"><img src="${pic(k)}" alt="${p.n}"><button class="x" data-close>Назад</button><div class="pad"><h1>${p.n}</h1>${p.two?'<p class="soft">Делается на обе стороны</p>':''}<dl><dt>Как делать</dt><dd>${p.how}</dd><dt>Что чувствуешь</dt><dd>${p.feel}</dd><dt>Как облегчить</dt><dd>${p.easy}</dd><dt>Осторожно</dt><dd>${p.care}</dd></dl>${p.pic2?`<figure><img src="${pic(p.pic2)}" alt="${p.n}, вид сзади"><figcaption>Вид сзади, руки с ремнём</figcaption></figure>`:''}</div></article>`)}
+  open(`<article class="pose top"><img src="${pic(k)}" alt="${p.n}"><button class="x" data-close>Назад</button><div class="pad"><h1>${p.n}</h1>${p.two?'<p class="soft">Делается на обе стороны</p>':''}<dl><dt>Как делать</dt><dd>${p.how}</dd><dt>Что чувствуешь</dt><dd>${p.feel}</dd><dt>Как облегчить</dt><dd>${p.easy}</dd><dt>Осторожно</dt><dd>${p.care}</dd></dl>${p.pic2?`<figure><img src="${pic(p.pic2)}" alt="${p.n}. ${p.cap}"><figcaption>${p.cap}</figcaption></figure>`:''}</div></article>`)}
 
 // ---- свой комплекс
 const mySteps=m=>{const st=m.p.flatMap(p=>POSES[p]?.two?[{p,side:1,sec:m.s},{p,side:2,sec:m.s}]:[{p,sec:p==='cc'||p==='sava'&&m.link?m.s*2:m.s}]);return m.link?link(st):st};
@@ -107,7 +107,7 @@ Sound.onfail=k=>{const b=over.querySelector(`[data-snd=${k}]`);if(b){b.textConte
 const wake=async on=>{try{if(on)lock=await navigator.wakeLock.request('screen');else{await lock?.release();lock=null}}catch(e){}};
 function start(name,steps){
   Sound.play(db.snd);Sound.chime();wake(true);
-  [...new Set(steps.flatMap(s=>s.p==='cc'?['cow','cat']:[s.pic||s.p,POSES[s.p].pic2].filter(Boolean)))].forEach(p=>{new Image().src=pic(p)});
+  [...new Set(steps.flatMap(s=>s.p==='cc'?['cow','cat']:[s.pic||s.p,POSES[s.p].pic2,POSES[s.p].other].filter(Boolean)))].forEach(p=>{new Image().src=pic(p)});
   P={name,steps,i:0,left:steps[0].sec*1000,run:true,last:performance.now(),spent:0,show:'',warn:false};
   open(`<div class="play"><div class="stage"><img alt=""><img alt=""><button class="x" data-quit>Закончить</button></div><div class="bar"><i></i></div>
   <div class="talk"><p class="side"></p><h2></h2><p class="t" role="timer"></p><p class="cue"></p></div>
@@ -131,7 +131,7 @@ function tock(){
   over.querySelector('.t').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
   let t=s.b?s.label+' · '+s.b:s.side?(s.side===1?'Первая сторона':'Другая сторона'):'';
   if(s.tr)t='Переход';
-  if(s.p==='cc'){const inh=Math.floor(el/4500)%2===0;img(inh?'cow':'cat');t=inh?'Вдох: прогнись':'Выдох: округлись'}else img(POSES[s.p].pic2&&el>s.sec*500?POSES[s.p].pic2:s.pic||s.p,s.side===2);
+  if(s.p==='cc'){const inh=Math.floor(el/4500)%2===0;img(inh?'cow':'cat');t=inh?'Вдох: прогнись':'Выдох: округлись'}else{const q=POSES[s.p],half=q.pic2&&el>s.sec*500,o=s.side===2&&q.other&&!half;img(half?q.pic2:o?q.other:s.pic||s.p,s.side===2&&!o)}
   if(sec<=(s.b||s.tr?4:7)&&nx)t='Дальше: '+(nx.p===s.p&&nx.side===2?'другая сторона':title(nx.p));
   const e=over.querySelector('.side');if(e.textContent!==t)e.textContent=t;
   const all=P.steps.reduce((a,x)=>a+x.sec,0),done=P.steps.slice(0,P.i).reduce((a,x)=>a+x.sec,0)+el/1000;
