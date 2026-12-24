@@ -169,3 +169,5 @@ main{position:relative}
 .about ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}.about b{font-weight:600}
 .tg{display:grid;place-items:center;text-decoration:none;margin-top:4px}
 .about .ver{text-align:center;font-size:14px;color:var(--soft)}
+.hello{text-align:center;outline:0}.hello img{border-radius:24px;margin:0 auto}
+#sheet>div>p{margin:0}

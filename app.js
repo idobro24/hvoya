@@ -57,6 +57,16 @@ function close(){over.hidden=true;over.innerHTML='';document.body.style.overflow
 function ask(h,p,btns){sheet.innerHTML=`<div role="dialog" aria-modal="true"><h2>${h}</h2><p>${p}</p>${btns.map((b,i)=>`<button class="${i?'ghost':'main'}" data-ask="${i}">${b[0]}</button>`).join('')}</div>`;
   sheet.hidden=false;sheet.onclick=e=>{const b=e.target.closest('[data-ask]');if(b){sheet.hidden=true;btns[b.dataset.ask][1]()}};sheet.querySelector('button').focus()}
 
+// Предупреждение перед позой для опытных: один раз на каждую позу за запуск
+const seen=new Set();
+function careful(k,yes,go){
+  if(POSES[k]?.g!=='Для опытных'||seen.has(k))return go();
+  ask('Эта поза для опытных','«'+title(k)+'»: осваивай её с инструктором и только после разогрева. Не делай при травмах, болезнях или беременности без разрешения врача.',[['Вернуться',()=>{}],[yes,()=>{seen.add(k);go()}]])}
+function welcome(){
+  if(db.hi)return;
+  const done=()=>{db.hi=1;save()};
+  ask('Добро пожаловать в «Хвою»','Это тихое место для йоги дома. Выбери занятие на 5, 10 или 20 минут, включи лес или музыку и повторяй за картинками. Гонг подскажет, когда сменить позу.<br><br>Двигайся мягко и не терпи боль. При травмах, болезнях или беременности сначала посоветуйся с врачом.',[['Войти в лес',done],['Как пользоваться',()=>{done();info()}]]);
+  sheet.firstChild.classList.add('hello');sheet.firstChild.insertAdjacentHTML('afterbegin','<img src="icon-192.png" alt="" width="96" height="96">');sheet.firstChild.tabIndex=-1;sheet.firstChild.focus()}
 // Ник в Telegram без @
 const TG='irish_dobr';
 function info(){
@@ -68,7 +78,7 @@ function info(){
   <ul><li><b>Занятия.</b> Выбери готовое или смешанную практику и время: 5, 10 или 20 минут.</li><li><b>Позы.</b> Нажми на позу: там написано, как её делать, как облегчить и кому не подойдёт.</li><li><b>Мои.</b> Собери свой комплекс из любых поз.</li><li><b>Дни.</b> Здесь отмечаются твои занятия.</li><li><b>Звук.</b> Меняется внизу экрана во время занятия.</li></ul>
   <h3>Твои записи</h3><p>Хранятся только на этом телефоне и никуда не отправляются. Если удалить приложение, они исчезнут.</p>
   <h3>Береги себя</h3><p>Не терпи боль. При травмах, болезнях или беременности сначала посоветуйся с врачом. Позы для опытных осваивай с инструктором.</p>
-  <button class="ghost" data-ask="0">Закрыть</button><p class="ver">@${TG}. Версия 12</p></div>`;
+  <button class="ghost" data-ask="0">Закрыть</button><p class="ver">@${TG}. Версия 13</p></div>`;
   sheet.hidden=false;document.body.style.overflow='hidden';
   const off=()=>{sheet.hidden=true;document.body.style.overflow=''};
   sheet.onclick=e=>{if(e.target===sheet||e.target.closest('[data-ask]')){off();sheet.onclick=null;view.querySelector('.inf')?.focus({preventScroll:true})}};
@@ -189,14 +199,14 @@ document.addEventListener('click',e=>{
   else if(SETS[d.go]?.flow)flow(d.go);
   else if(has('flow'))start(SETS[d.flow].n,buildSteps(d.flow,db.min));
   else if(has('go'))start(SETS[d.go].n,buildSteps(d.go,db.min));
-  else if(has('pose')){back=over.hidden?null:over.scrollTop;pose(d.pose)}
+  else if(has('pose'))careful(d.pose,'Понимаю, показать',()=>{back=over.hidden?null:over.scrollTop;pose(d.pose)});
   else if(has('close')){if(back!=null){const y=back;back=null;reflow();over.scrollTop=y}else{close();render()}}
   else if(has('my')){const m=db.my[d.my];start(m.n,mySteps(m))}
   else if(has('new')){if(!db.draft||db.draft.i!=null)db.draft={i:null,n:'',s:45,p:[],link:true};save();builder()}
   else if(has('edit')){const m=db.my[d.edit];db.draft={i:+d.edit,n:m.n,s:m.s,p:[...m.p],link:!!m.link};save();builder()}
   else if(has('sec')){db.draft.s=+d.sec;save();builder(1)}
   else if(has('link')){db.draft.link=!!d.link;save();builder(1)}
-  else if(has('add')){db.draft.p.push(d.add);save();const y=over.scrollHeight-over.scrollTop;builder();over.scrollTop=over.scrollHeight-y}
+  else if(has('add'))careful(d.add,'Понимаю, добавить',()=>{db.draft.p.push(d.add);save();const y=over.scrollHeight-over.scrollTop;builder();over.scrollTop=over.scrollHeight-y});
   else if(has('rm')){db.draft.p.splice(d.rm,1);save();builder(1)}
   else if(has('mv')){const [i,k]=d.mv.split(',').map(Number),p=db.draft.p;[p[i],p[i+k]]=[p[i+k],p[i]];save();builder(1)}
   else if(has('saveset')){const x=db.draft,m={n:x.n.trim()||'Мой комплекс',s:x.s,p:x.p,link:!!x.link};x.i==null?db.my.push(m):db.my[x.i]=m;db.draft=null;save();close();render(true)}
@@ -211,6 +221,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{if(e.target.id==='setname'){db.draft.n=e.target.value;save()}});
 render();
+welcome();
 Sound.warm(db.snd);
 // Работа без интернета, только на сайте
 if('serviceWorker' in navigator&&/github\.io$|^localhost$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
