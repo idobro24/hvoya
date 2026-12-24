@@ -16,7 +16,7 @@ button{cursor:pointer;border:0;background:none;padding:0;min-height:44px}
 button:focus-visible,input:focus-visible{outline:3px solid var(--wood);outline-offset:2px}
 img{display:block;max-width:100%}
 [hidden]{display:none!important}
-main{max-width:640px;margin:auto;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+main{max-width:640px;margin:auto;padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 .pad{padding:24px 16px 0}
 .pad>h1{font-size:36px;margin-bottom:8px}
 .soft{color:var(--soft)}
@@ -26,7 +26,8 @@ main{max-width:640px;margin:auto;padding-bottom:calc(120px + env(safe-area-inset
 .ghost{border:1.5px solid var(--line);border-radius:14px;padding:10px 18px;font-weight:500}
 .by{position:absolute;inset:auto 0 100%;margin:0;padding:22px 16px 7px;text-align:center;color:var(--ink);font-size:13px;line-height:18px;pointer-events:none;background:linear-gradient(#0f1a1200,#0f1a12d9 60%)}
 
-nav{position:fixed;inset:auto 0 0;z-index:2;display:flex;justify-content:center;background:#17231acc;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px max(6px,env(safe-area-inset-bottom))}
+nav{position:fixed;inset:auto 0 0;z-index:2;display:flex;justify-content:center;background:#17231acc;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px var(--nb);--nb:max(40px,calc(env(safe-area-inset-bottom) + 6px))}
+nav::after{content:"";position:absolute;z-index:-1;left:50%;bottom:3px;width:min(100% - 12px,380px);aspect-ratio:1290/174;transform:translateX(-50%);background:url(img/branch.webp) center/100% 100% no-repeat;pointer-events:none}
 nav button{flex:1;max-width:150px;border-radius:12px;font-weight:500;color:var(--soft);min-height:48px}
 nav button[aria-current]{background:var(--leaf);color:var(--onleaf)}
 
@@ -149,6 +150,14 @@ body[data-tab=home].down{--s1:#0f1a1280;--s2:#0f1a1299}
 main,#over{padding-top:env(safe-area-inset-top)}
 /* Приложение на экране «Домой» iPhone: всё закреплённое считается от настоящей высоты экрана */
 .ios-app body::before,.ios-app #over,.ios-app #sheet{bottom:auto;height:var(--screen-h)}
-.ios-app nav{--nav-h:calc(55px + max(6px,env(safe-area-inset-bottom)));top:calc(var(--screen-h) - var(--nav-h));bottom:auto;height:var(--nav-h)}
+.ios-app nav{--nav-h:calc(55px + var(--nb));top:calc(var(--screen-h) - var(--nav-h));bottom:auto;height:var(--nav-h)}
 .ios-app main{min-height:var(--screen-h)}
 .grid small{display:block;font-size:13px;color:var(--wood);margin-top:2px}
+/* Планшет: по веточке слева и справа от кнопок, правая отражена */
+@media(min-width:760px){
+nav{--nb:max(6px,env(safe-area-inset-bottom));--bw:440px}
+nav button{max-width:110px}
+nav::before,nav::after{content:"";position:absolute;z-index:-1;pointer-events:none;top:2px;bottom:auto;left:calc((100% - var(--bw))/4);width:min(180px,calc((100% - var(--bw))/2 - 16px));aspect-ratio:600/196;transform:translateX(-50%);background:url(img/branch2.webp) center/100% 100% no-repeat}
+nav::after{left:auto;right:calc((100% - var(--bw))/4);transform:translateX(50%) scaleX(-1)}
+main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}}
+@media(min-width:1000px){nav{--bw:600px}nav button{max-width:150px}}
