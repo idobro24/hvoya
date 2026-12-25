@@ -78,7 +78,7 @@ function info(){
   <ul><li><b>Занятия.</b> Выбери готовое или смешанную практику и время: 5, 10 или 20 минут.</li><li><b>Позы.</b> Нажми на позу: там написано, как её делать, как облегчить и кому не подойдёт.</li><li><b>Мои.</b> Собери свой комплекс из любых поз.</li><li><b>Дни.</b> Здесь отмечаются твои занятия.</li><li><b>Звук.</b> Меняется внизу экрана во время занятия.</li></ul>
   <h3>Твои записи</h3><p>Хранятся только на этом телефоне и никуда не отправляются. Если удалить приложение, они исчезнут.</p>
   <h3>Береги себя</h3><p>Не терпи боль. При травмах, болезнях или беременности сначала посоветуйся с врачом. Позы для опытных осваивай с инструктором.</p>
-  <button class="ghost" data-ask="0">Закрыть</button><p class="ver">@${TG}. Версия 15</p></div>`;
+  <button class="ghost" data-ask="0">Закрыть</button><p class="ver">@${TG}. Версия 16</p></div>`;
   sheet.hidden=false;document.body.style.overflow='hidden';
   const off=()=>{sheet.hidden=true;document.body.style.overflow=''};
   sheet.onclick=e=>{if(e.target===sheet||e.target.closest('[data-ask]')){off();sheet.onclick=null;view.querySelector('.inf')?.focus({preventScroll:true})}};
