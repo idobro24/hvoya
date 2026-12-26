@@ -199,6 +199,34 @@ pm:{n:'Вечер',d:'Замедлиться и отпустить день',img
 night:{n:'Сон',d:'Успокоиться перед сном',img:'sava',rounds:{5:1,10:1,20:1},
  main:[['knees',1],['ltwist',1],['butterfly',2],['wall',2.3]],end:[['sava',2.2]]}
 };
+// ---- Беречь себя: какие позы не ставить. Списки собраны по «Осторожно» у каждой позы и немного строже
+const CARES={back:'Поясница',neck:'Шея',knee:'Колени',wrist:'Запястья',press:'Давление или глаукома',preg:'Беременность'};
+const AVOID=Object.fromEntries(Object.entries({
+ back:'arch fold bend cobra updog bow locust camel sphinx tiger pyr toes wided wideb widea widec halffold war1 war3 dancer hand3 hand4 turn split tlunge twist mtwist bharad martwist marichi ltwist staff forward janu wides sidejanu triang heron boat hboat tboat legraise lfold rplank',
+ neck:'arch dolphin eight tri angle tblock half turn cat cow cc bow puppy camel bridge table rplank hboat fish',
+ knee:'lunge step warrior goddess anja skan mala chair war1 angle lizard tlunge eagle dancer hand1 hand2 split hsplit gate puppy camel child cc cow cat tiger eight sit side twist siddha vajra konas cowface bharad janu hlotus firelog four sidejanu triang marichi martwist mtwist pigeon heron butterfly knees supta',
+ wrist:'plank chatur splank eight dog cc cow cat updog cobra tiger table rplank anant half turn four step',
+ press:'fold dog pyr toes wided wideb widea widec halffold split dolphin half war1 war3 dancer hand1 hand2 hand3 hand4 turn camel bow bridge puppy fish legraise wall',
+ preg:'arch fold toes wided wideb widea widec pyr dog dolphin plank chatur splank eight cobra sphinx updog bow locust camel table rplank tree eagle half war3 dancer hand1 hand2 hand3 hand4 turn split mala tlunge twist mtwist bharad martwist marichi forward heron boat hboat tboat legraise bridge fish knees ltwist supta lfold butterfly wall sava'
+}).map(([k,v])=>[k,new Set(v.split(' '))]));
+let CARE=[],PRE=0;
+const setSafe=(care,pre)=>{CARE=care.filter(c=>AVOID[c]);PRE=pre};
+// Сложные позы убираются при любой отметке
+const why=p=>CARE.filter(c=>AVOID[c].has(p)||POSES[p]?.g==='Для опытных');
+const avoid=p=>why(p).length>0;
+const ALT={S:'goddess warrior tri tblock chair tree palms up mountain',G:'lunge anja lizard hsplit tri chair up mountain',D:'child puppy up mountain',K:'cc child sphinx puppy bridge knees gate',T:'sit side konas wides staff siddha cowface butterfly',L:'knees bridge butterfly supta ltwist wall'};ALT.P=ALT.K;
+const swap=(p,used)=>(POSES[p]?.g==='Равновесие'?'tree ':'').concat(ALT[lev(p)]).split(' ').find(x=>!avoid(x)&&!used?.has(x));
+// Последняя поза для отдыха
+const restPose=()=>['sava','sit','child','staff','mountain'].find(p=>!avoid(p));
+function guard(list){
+  if(!CARE.length)return list;
+  const used=new Set(list.map(x=>x[0]).filter(p=>!avoid(p))),out=[];
+  list.forEach(([p,w])=>{
+    if(p==='sava'&&avoid(p))out.push([restPose(),Math.min(w,1.4)]);
+    else if(!avoid(p))out.push([p,w]);
+    else{const x=swap(p,used);if(x){used.add(x);out.push([x,weight(x)])}}});
+  return out.filter((x,i)=>!i||x[0]!==out[i-1][0])}
+const active=list=>new Set(list.map(x=>x[0]).filter(p=>!['mountain','sava'].includes(p))).size;
 // ---- Переходы: с ног на пол и обратно, без резких скачков
 // S стоя, G низкий выпад, D собака, K на четвереньках, P на животе, T сидя, L лёжа на спине
 const LEVEL={};
@@ -219,24 +247,38 @@ function link(st){
       const f=lev(a.p),to=lev(x.p),up='SGDKPTL'.indexOf(to)<'SGDKPTL'.indexOf(f);
       let w=(WAY[f+to]||'').split(' ').filter(Boolean);
       if(FOLDS.has(a.p)||FOLDS.has(x.p))w=w.filter(p=>p!=='fold');
-      w.filter(p=>p!==a.p&&p!==x.p).forEach(p=>out.push({p,sec:TR,tr:1,cue:CUE[up?'up':'down'][p]}))}
+      const all=w.filter(p=>p!==a.p&&p!==x.p),ok=all.filter(p=>!avoid(p)),c=CUE[up?'up':'down'];
+      if(all.length&&!ok.length)out.push({p:x.p,sec:TR,tr:1,cue:f==='S'?'Медленно опустись на коврик, держись за стул или стену.':to==='S'?'Медленно поднимись, держись за стул или стену.':'Не торопясь смени положение.'});
+      ok.forEach(p=>out.push({p,sec:TR,tr:1,cue:p==='child'&&CARE.includes('preg')?'Разведи колени широко, опусти таз к пяткам и отдохни.':c[p]}))}
     out.push(x)});
   return out}
+// Пауза, чтобы спокойно войти в позу. В приветствиях темп задаёт дыхание, поэтому там она только в начале и перед отдыхом
+const withPre=st=>PRE?st.flatMap((x,i)=>x.tr||x.b&&i?[x]:[{...x,sec:PRE,pre:1,b:0},x]):st;
 const sides=(p,w)=>POSES[p]?.two?[{p,w,side:1},{p,w,side:2}]:[{p,w}];
 // Раздаёт время: переходы по 12 секунд, остальное делится по весу
 function timed(list,min){
-  const st=link(list.flatMap(([p,w])=>sides(p,w))),rest=min*60-st.filter(x=>x.tr).length*TR,sum=st.reduce((a,x)=>a+(x.tr?0:x.w),0);
+  const st=link(list.flatMap(([p,w])=>sides(p,w))),rest=min*60-st.reduce((a,x)=>a+(x.tr?TR:PRE),0),sum=st.reduce((a,x)=>a+(x.tr?0:x.w),0);
   let used=0,acc=0;
-  return st.map(x=>{if(x.tr)return x;acc+=x.w;const e=Math.round(rest*acc/sum),sec=e-used;used=e;return{p:x.p,side:x.side,sec}})}
+  return st.map(x=>{if(x.tr)return x;acc+=x.w;const e=Math.round(rest*acc/sum),sec=e-used;used=e;return{p:x.p,side:x.side,sec,...x.p==='child'&&CARE.includes('preg')&&{cue:'Разведи колени широко, лоб отдыхает. Дыши спиной.'}}})}
 function buildSteps(id,min){
   if(id==='sun')return sunSteps(min);
   if(id==='moon')return moonSteps(min);
-  const s=SETS[id],seq=[];
-  for(let i=0;i<s.rounds[min];i++)seq.push(...(s['main'+min]||s.main));
-  seq.push(...(s['end'+min]||s.end));
+  const s=SETS[id],main=guard(s['main'+min]||s.main),end=guard(s['end'+min]||s.end);
+  let r=s.rounds[min],seq;
+  const make=()=>seq=[...Array(r).fill(main).flat(),...end].filter((x,i,a)=>!i||x[0]!==a[i-1][0]);
+  make();
+  // С длинной паузой лучше меньше кругов, чем позы по десять секунд
+  if(PRE)while(r>1){const h=timed(seq,min).filter(x=>!x.tr);if(h.reduce((a,x)=>a+x.sec,0)/h.length>=24)break;r--;make()}
+  // Поз осталось мало: повторяем круг, чтобы не держать каждую слишком долго
+  if(CARE.length)while(r<10&&Math.max(...timed(seq,min).filter(x=>x.p!=='sava').map(x=>x.sec))>95){r++;make()}
   return timed(seq,min)}
+// Подходит ли занятие с отметками «Беречь себя»
+function fitsMe(id,min){
+  if(!CARE.length)return true;const s=SETS[id];
+  return s.flow?s.flow.every(([p])=>!avoid(p)):active(guard([...(s['main'+min]||s.main),...(s['end'+min]||s.end)]))>=3}
 // Отдых после круга: сначала мягко опуститься на пол
 function rest(st,p,sec){
+  if(avoid(p))p=restPose();
   const w=link([st.at(-1),{p}]).slice(1,-1);
   return[...st,...w,{p,sec:sec-w.length*TR}]}
 
@@ -254,22 +296,23 @@ const weight=p=>WEIGHT[p]||(POSES[p]?.two?.9:1);
 const total=p=>weight(p)*(POSES[p]?.two?2:1);
 function mixPlan(themes,min){
   const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-  const pool=sh(themes).map(t=>sh(THEMES[t][1].split(' '))),got=[];
+  const pool=sh(themes).map(t=>sh(THEMES[t][1].split(' ').filter(p=>!avoid(p)))).filter(a=>a.length),got=[],last=restPose();
+  if(!pool.length)return[];
   const order=p=>'SGKPTL'.indexOf(lev(p))*10+(THEMES.balance[1].includes(p)?3:0)+(FOLDS.has(p)?6:0)+({dolphin:3.5,plank:-3,splank:-2,chatur:-1,table:-1,rplank:2,cc:-1,tiger:1,puppy:2,camel:3,child:4,cobra:1,locust:2,updog:2,bow:3,siddha:-1,legraise:-2,bridge:-1,fish:1,knees:3,butterfly:4,wall:5}[p]||0);
   const build=()=>{
     const a=[...got].sort((x,y)=>order(x)-order(y)),f=lev(a[0]);
     const warm=f==='S'||f==='G'?'mountain':f==='K'||f==='P'?'cc':f==='T'?'sit':'';
-    if(warm&&!a.includes(warm))a.unshift(warm);
-    a.push('sava');return a};
+    if(warm&&!avoid(warm)&&!a.includes(warm))a.unshift(warm);
+    if(a.at(-1)!==last)a.push(last);return a};
   // поза держится около 40 секунд; каждая тема получает хотя бы одну
-  const fits=()=>{const a=build(),n=link(a.map(p=>({p}))).length-a.length;return a.reduce((s,p)=>s+total(p),0)*(min===5?33:min===10?40:46)+n*TR<=min*60};
+  const fits=()=>{const a=build(),n=link(a.map(p=>({p}))).length-a.length;return a.reduce((s,p)=>s+total(p),0)*(min===5?33:min===10?40:46)+n*TR+a.reduce((s,p)=>s+(POSES[p]?.two?2:1),0)*PRE<=min*60};
   for(const a of pool){const p=a.find(x=>!got.includes(x));if(p)got.push(p)}
   for(let r=0,miss=0;miss<pool.length&&r<200;r++){
     const p=pool[r%pool.length].find(x=>!got.includes(x));
     if(!p){miss++;continue}
     got.push(p);if(fits())miss=0;else{got.pop();miss++}}
   // поз мало, а времени много: повторяем круг, чтобы не держать позу слишком долго
-  const a=build(),body=a.filter(p=>p!=='sava'&&lev(p)!=='L'),tail=a.filter(p=>p==='sava'||lev(p)==='L');
+  const a=build(),body=a.filter(p=>p!==last&&lev(p)!=='L'),tail=a.filter(p=>p===last||lev(p)==='L');
   let list=a;
   for(let r=2;body.length&&r<=8;r++){
     const n=link(list.map(p=>({p}))).length-list.length,unit=(min*60-n*TR)/list.reduce((s,p)=>s+total(p),0);

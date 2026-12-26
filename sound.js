@@ -72,6 +72,7 @@ function play(k){
     const next=()=>{if(ac.state!=='suspended')bowl(F[i=(i+1+(Math.random()*4|0))%6],.075,9,g);timer=setTimeout(next,4200+Math.random()*2600)};next()}}
 return{NAMES,play,warm,warmAll:()=>TUNES.reduce((p,k)=>p.then(()=>warm(k)),Promise.resolve()),stop,init,set onfail(f){onfail=f},
   chime(){if(init())bowl(523.3,.04,3.5,out)},
+  low(){if(init())bowl(392,.03,2.6,out)},
   end(){if(init()){bowl(392,.07,6,out);bowl(523.3,.06,7,out,1.4)}},
   suspend(){ac&&ac.suspend().catch(()=>{})},resume(){ac&&ac.resume().catch(()=>{})}}
 })();

@@ -182,3 +182,8 @@ main{position:relative}
 #sheet>div>p{margin:0}
 .grid img,.row img,.plan img,.sun img,.steps img,.strip img,.pick img,figure img{background:#fbe7d3}
 .pose>img{background:#fbe7d3 center/cover}
+/* Настройка занятия */
+.now .tune{width:100%;margin-top:12px;padding:10px 14px;text-align:left;border:1.5px solid #fdf1df59;border-radius:12px}
+.tune b{display:block;font-weight:500}.tune small{display:block;font-size:14px;line-height:1.35;color:var(--soft)}
+.about .chips{margin-top:0}
+.warn{background:#e0a56c33;border:1.5px solid var(--wood);border-radius:12px;padding:10px 14px;margin:10px 0}

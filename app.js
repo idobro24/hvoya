@@ -15,10 +15,12 @@ if(navigator.standalone===true){
   root.classList.add('ios-app');fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300))}
 // Записи хранятся только в телефоне
 const KEY='hvoya.v1';
-let db={min:10,snd:'forest',log:[],my:[],draft:null,mix:{t:['legs','flex','back'],p:null,m:0}};
+let db={min:10,snd:'forest',log:[],my:[],draft:null,mix:{t:['legs','flex','back'],p:null,m:0},care:[],pre:5};
 try{db={...db,...JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('roscha.v1')||'{}')}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
 
+setSafe(db.care,db.pre);
+const careTxt=a=>a.map(c=>CARES[c].toLowerCase()).join(', ');
 let tab='home',find='',grp='',month=new Date(),picked=key(new Date());
 month.setDate(1);
 
@@ -26,7 +28,7 @@ function nowSet(){const h=new Date().getHours();return h>=5&&h<11?'am':h>=11&&h<
 // Поиск поз: по названию и разделу, «ё» и «е» равны, «Воин 3» находит «Воин III»
 const norm=s=>s.toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]+/g,' ').replace(/(^| )([123])(?= |$)/g,(_,a,n)=>a+'i'.repeat(n)).trim();
 const groups=()=>[...new Set(Object.values(POSES).map(p=>p.g))].sort((a,b)=>(a==='Для опытных')-(b==='Для опытных'));
-const found=()=>`<p class="soft none" role="status"></p><button class="ghost" data-allposes hidden>Показать все позы</button>`+groups().map(g=>`<section data-of="${g}"><h2>${g}</h2>${g==='Для опытных'?'<p class="soft">Только после разогрева, а осваивать лучше с инструктором. В готовые занятия эти позы не входят.</p>':''}<div class="grid">${Object.keys(POSES).filter(k=>POSES[k].g===g).map(k=>`<button data-pose="${k}"><img ${th(k)} alt=""><span>${POSES[k].n}</span></button>`).join('')}</div></section>`).join('');
+const found=()=>`<p class="soft none" role="status"></p><button class="ghost" data-allposes hidden>Показать все позы</button>`+groups().map(g=>`<section data-of="${g}"><h2>${g}</h2>${g==='Для опытных'?'<p class="soft">Только после разогрева, а осваивать лучше с инструктором. В готовые занятия эти позы не входят.</p>':''}<div class="grid">${Object.keys(POSES).filter(k=>POSES[k].g===g).map(k=>`<button data-pose="${k}"><img ${th(k)} alt=""><span>${POSES[k].n}<small hidden>лучше пропустить</small></span></button>`).join('')}</div></section>`).join('');
 // Список рисуется один раз, поиск только прячет лишнее, поэтому картинки не моргают
 let posesEl=null;
 function filter(){
@@ -35,16 +37,19 @@ function filter(){
   posesEl.querySelectorAll('[data-of]').forEach(s=>{let c=0;if(!grp||s.dataset.of===grp)s.querySelectorAll('[data-pose]').forEach(b=>{if(!(b.hidden=!hit(b.dataset.pose)))c++});s.hidden=!c;n+=c});
   const p=posesEl.querySelector('.none');p.hidden=!w.length;p.textContent=n?plural(n,'поза','позы','поз'):`Ничего не нашлось${grp?` в разделе «${grp}»`:''}. Попробуй написать короче.`;
   posesEl.querySelector('[data-allposes]').hidden=!!n;
+  posesEl.querySelectorAll('[data-pose] small').forEach(x=>x.hidden=!avoid(x.closest('button').dataset.pose));
   posesEl.querySelectorAll('[data-grp]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.grp===grp))}
 function clearFind(){find=grp='';if(posesEl){posesEl.querySelector('#find').value='';filter()}}
+const tuneBtn=()=>`<button class="tune" data-tune><b>Настроить занятие</b><small>${db.care.length?'Беречь: '+careTxt(db.care)+'. ':''}${db.pre?`Пауза на смену позы ${db.pre} сек`:'Без паузы на смену позы'}</small></button>`;
 const screens={
 home(){
-  const c=nowSet(),s=SETS[c];
+  let c=nowSet();if(!fitsMe(c,db.min))c=['pm','night','back','lie','am','stand','seat'].find(k=>fitsMe(k,db.min))||c;
+  const s=SETS[c];
   return `<div class="hero"><h1>Хвоя<small>озоновый лес</small></h1></div>
   <section class="now"><div class="pick"><img ${th(s.img)} alt="${esc(title(s.img))}"><div><h2>${s.n}</h2><p>${s.d}</p></div></div>
   <div class="mins" role="group" aria-label="Длительность">${[5,10,20].map(m=>`<button data-min="${m}" aria-pressed="${m===db.min}">${m} мин</button>`).join('')}</div>
-  <button class="main wide" data-go="${c}">Начать</button></section>
-  <div class="pad"><h2 style="margin-top:0">Другие занятия</h2><div class="list"><button class="row" data-mix><img ${th('dog')} alt=""><span><h3>Смешанная практика</h3><small>Выбери темы, а «Хвоя» соберёт из них занятие с плавными переходами</small></span></button>${Object.entries(SETS).filter(([k])=>k!==c).sort(([a],[b])=>c==='pm'||c==='night'?(b==='moon')-(a==='moon'):0).map(([k,x])=>`<button class="row" data-go="${k}"><img ${th(x.img)} alt=""><span><h3>${x.n}</h3><small>${x.d}</small><small>${db.min} мин</small></span></button>`).join('')}</div>
+  <button class="main wide" data-go="${c}">Начать</button>${tuneBtn()}</section>
+  <div class="pad"><h2 style="margin-top:0">Другие занятия</h2><div class="list"><button class="row" data-mix><img ${th('dog')} alt=""><span><h3>Смешанная практика</h3><small>Выбери темы, а «Хвоя» соберёт из них занятие с плавными переходами</small></span></button>${Object.entries(SETS).filter(([k])=>k!==c).sort(([a],[b])=>c==='pm'||c==='night'?(b==='moon')-(a==='moon'):0).map(([k,x])=>`<button class="row" data-go="${k}"><img ${th(x.img)} alt=""><span><h3>${x.n}</h3><small>${x.d}</small><small>${fitsMe(k,db.min)?db.min+' мин':'Сейчас не подходит'}</small></span></button>`).join('')}</div>
   <p class="soft" style="margin-top:20px">Двигайся мягко и не терпи боль: если больно, выйди из позы. При травмах, болезнях или беременности сначала посоветуйся с врачом.</p></div>`},
 poses(){
   return `<div class="pad"><h1>Позы</h1><p class="soft">Нажми на позу, чтобы узнать, как её делать и как облегчить.</p>
@@ -96,7 +101,7 @@ function info(){
   <h3>Связь</h3><p>Есть идея или что-то не работает? Напиши мне.</p>
   <a class="main tg" href="https://t.me/${TG}" target="_blank" rel="noopener">Написать в Telegram</a>
   <h3>Как пользоваться</h3>
-  <ul><li><b>Занятия.</b> Выбери готовое или смешанную практику и время: 5, 10 или 20 минут.</li><li><b>Позы.</b> Найди позу по названию или выбери раздел. Нажми на неё: там написано, как её делать, как облегчить и кому не подойдёт.</li><li><b>Мои.</b> Собери свой комплекс из любых поз.</li><li><b>Дни.</b> Здесь отмечаются твои занятия.</li><li><b>Звук.</b> Меняется внизу экрана во время занятия.</li></ul>
+  <ul><li><b>Занятия.</b> Выбери готовое или смешанную практику и время: 5, 10 или 20 минут.</li><li><b>Настроить занятие.</b> Отметь, что нужно беречь, и выбери паузу на смену позы.</li><li><b>Позы.</b> Найди позу по названию или выбери раздел. Нажми на неё: там написано, как её делать, как облегчить и кому не подойдёт.</li><li><b>Мои.</b> Собери свой комплекс из любых поз.</li><li><b>Дни.</b> Здесь отмечаются твои занятия.</li><li><b>Звук.</b> Меняется внизу экрана во время занятия.</li></ul>
   <h3>Твои записи</h3><p>Хранятся только на этом телефоне и никуда не отправляются. Если удалить приложение, они исчезнут.</p>
   <h3>Береги себя</h3><p>Не терпи боль. При травмах, болезнях или беременности сначала посоветуйся с врачом. Позы для опытных осваивай с инструктором.</p>
   <button class="ghost" data-ask="0">Закрыть</button><p class="ver">@${TG}. Версия ${VER}</p></div>`;
@@ -104,11 +109,35 @@ function info(){
   const off=()=>{sheet.hidden=true;document.body.style.overflow=''};
   sheet.onclick=e=>{if(e.target===sheet||e.target.closest('[data-ask]')){off();sheet.onclick=null;view.querySelector('.inf')?.focus({preventScroll:true})}};
   sheet.querySelector('.about').scrollTop=0}
+// ---- Настройка занятия: что беречь и сколько времени на смену позы
+function tune(){
+  const draw=()=>{const y=sheet.firstChild?.scrollTop||0;
+    sheet.innerHTML=`<div role="dialog" aria-modal="true" aria-label="Настроить занятие" class="about"><h2>Настроить занятие</h2>
+    <h3>Беречь себя</h3><p>Отметь, что сейчас болит или требует осторожности. Неподходящие позы заменятся на более мягкие.</p>
+    <div class="chips" role="group" aria-label="Беречь себя">${Object.entries(CARES).map(([k,n])=>`<button data-care="${k}" aria-pressed="${db.care.includes(k)}">${n}</button>`).join('')}</div>
+    <p class="soft">${db.care.includes('preg')?'При беременности занимайся только с разрешения врача. ':''}Это помощь в выборе поз, а не совет врача. При травме, острой боли или болезни сначала посоветуйся с ним. Отметки хранятся только на этом телефоне.</p>
+    <h3>Время на смену позы</h3><p>Пауза перед каждой позой, чтобы спокойно в неё войти. Приветствия солнцу и луне идут по дыханию, там пауза только в начале и перед отдыхом.</p>
+    <div class="sec" role="group" aria-label="Время на смену позы">${[0,5,10].map(n=>`<button data-pre="${n}" aria-pressed="${db.pre===n}">${n?n+' сек':'Без паузы'}</button>`).join('')}</div>
+    <button class="main" data-ask="0" style="margin-top:8px">Готово</button></div>`;sheet.firstChild.scrollTop=y};
+  const off=()=>{sheet.hidden=true;sheet.onclick=null;document.body.style.overflow=over.hidden?'':'hidden';if(posesEl)filter();if(over.hidden)render();else reflow(1)};
+  draw();sheet.hidden=false;document.body.style.overflow='hidden';
+  sheet.onclick=e=>{const b=e.target.closest('button'),d=b?.dataset||{};
+    if(e.target===sheet||'ask' in d)return off();
+    if(d.care){const i=db.care.indexOf(d.care);i<0?db.care.push(d.care):db.care.splice(i,1)}else if('pre' in d)db.pre=+d.pre;else return;
+    setSafe(db.care,db.pre);db.mix.p=null;save();const k=d.care?`[data-care=${d.care}]`:`[data-pre="${d.pre}"]`;draw();sheet.querySelector(k).focus({preventScroll:true})}}
+// Своему комплексу позы не меняем, а спрашиваем
+function startMy(m){
+  const bad=[...new Set(m.p.filter(avoid))];if(!bad.length)return start(m.n,mySteps(m));
+  const ok=m.p.filter(p=>!avoid(p)),b=ok.length?[['Пропустить их',()=>start(m.n,mySteps({...m,p:ok}))]]:[];
+  ask('Есть позы, которые лучше пропустить',`Ты бережёшь: ${careTxt(db.care)}. В комплексе есть: ${bad.map(title).join(', ')}.`,[...b,['Оставить все',()=>start(m.n,mySteps(m))],['Отмена',()=>{}]])}
+function go(id){
+  if(fitsMe(id,db.min))return start(SETS[id].n,buildSteps(id,db.min));
+  ask('Сейчас не подходит',`Ты бережёшь: ${careTxt(db.care)}. Для занятия «${SETS[id].n}» осталось слишком мало поз. Выбери другое или измени отметки.`,[['Выбрать другое',()=>{}],['Настроить занятие',tune]])}
 let flowId='';
 function flow(id,keep){const s=SETS[id],y=over.scrollTop,n=s.rounds[db.min];flowId=id;
   open(`<div class="pose"><div class="pad"><button class="ghost" data-close>Назад</button><h1 style="font-size:34px;margin:16px 0 8px">${s.n}</h1><p class="soft">${s.about} Вдох и выдох подсказывают, как входить в позу. Дальше дыши ровно, дыхание не задерживай.</p></div>
   <section class="now" style="margin-top:18px"><div class="mins" role="group" aria-label="Длительность">${[5,10,20].map(m=>`<button data-min="${m}" aria-pressed="${m===db.min}">${m} мин</button>`).join('')}</div>
-  <p>${plural(n,'круг','круга','кругов')} по ${s.pace[db.min]} секунд на позу, в конце отдых</p><button class="main wide" data-flow="${id}">Начать</button></section>
+  <p>${plural(n,'круг','круга','кругов')} по ${s.pace[db.min]} секунд на позу, в конце отдых</p>${fitsMe(id,db.min)?`<button class="main wide" data-flow="${id}">Начать</button>`:`<p><b>Сейчас не подходит.</b> Ты бережёшь: ${careTxt(db.care)}, а в круге есть: ${[...new Set(s.flow.map(x=>x[0]).filter(avoid))].map(title).join(', ')}.</p>`}${tuneBtn()}</section>
   <div class="pad"><h2 style="margin-top:0">Порядок поз</h2><ol class="sun">${s.flow.map(([p,b,,im],i)=>`<li><button data-pose="${p}"><img ${th(im||(id==='sun'&&i===8?'step2':p))} alt=""><span><b>${i+1}. ${POSES[p].n}</b><small>${b}</small></span></button></li>`).join('')}</ol>
   <p class="soft" style="margin-top:20px">Не успеваешь за темпом, нажми «Пауза». ${s.care}</p></div></div>`);
   if(keep)over.scrollTop=y}
@@ -121,8 +150,8 @@ function mix(keep){
   open(`<div class="pose"><div class="pad"><button class="ghost" data-close>Назад</button><h1 style="font-size:34px;margin:16px 0 8px">Смешанная практика</h1><p class="soft">Отметь, что хочется сегодня. Можно несколько тем сразу.</p>
   <div class="chips" role="group" aria-label="Темы">${Object.entries(THEMES).map(([k,v])=>`<button data-theme-pick="${k}" aria-pressed="${x.t.includes(k)}">${v[0]}</button>`).join('')}</div></div>
   <section class="now" style="margin-top:18px"><div class="mins" role="group" aria-label="Длительность">${[5,10,20].map(m=>`<button data-min="${m}" aria-pressed="${m===db.min}">${m} мин</button>`).join('')}</div>
-  <p>${!x.t.length?'Выбери хотя бы одну тему.':(db.min===5&&x.t.length>3?'Для 5 минут тем многовато, позы будут короткими. ':'')+(need.length?'Пригодится: '+need.join(', ')+'.':'Ничего, кроме коврика, не нужно.')}</p>
-  <button class="main wide" data-mix-go ${x.t.length?'':'disabled'}>Начать</button></section>
+  <p>${!x.t.length?'Выбери хотя бы одну тему.':!x.p.length?'В этих темах не осталось подходящих поз. Выбери другие или измени отметки.':(db.min===5&&x.t.length>3?'Для 5 минут тем многовато, позы будут короткими. ':'')+(need.length?'Пригодится: '+need.join(', ')+'.':'Ничего, кроме коврика, не нужно.')}</p>
+  <button class="main wide" data-mix-go ${x.p.length?'':'disabled'}>Начать</button>${tuneBtn()}</section>
   ${rows.length?`<div class="pad"><h2 style="margin-top:0">Что получилось</h2><ol class="plan">${rows.map(s=>`<li class="${s.tr?'tr':''}"><button data-pose="${s.p==='cc'?'cow':s.p}"><img ${th(s.p)} alt=""><span><b>${title(s.p)}</b><small>${s.tr?'переход':s.side?`по ${s.sec} сек на сторону`:s.sec+' сек'}</small></span></button></li>`).join('')}</ol>
   <div class="acts"><button class="ghost" data-mix-new style="flex:1">Другой вариант</button><button class="ghost" data-mix-save style="flex:1">Сохранить в «Мои»</button></div>
   <p class="soft" style="margin-top:20px">Двигайся мягко и не терпи боль. Если поза не подходит, нажми на неё и прочитай, как облегчить, или во время занятия нажми «Дальше».</p></div>`:''}</div>`);
@@ -130,11 +159,11 @@ function mix(keep){
 const reflow=k=>flowId==='mix'?mix(k):flow(flowId,k);
 let back=null;
 function pose(k){const p=POSES[k];
-  open(`<article class="pose top"><img style="background-image:url(img/s/${k}.webp)" src="${pic(k)}" alt="${p.n}"><button class="x" data-close>Назад</button><div class="pad"><h1>${p.n}</h1>${p.two?'<p class="soft">Делается на обе стороны</p>':''}<dl><dt>Как делать</dt><dd>${p.how}</dd><dt>Что чувствуешь</dt><dd>${p.feel}</dd><dt>Как облегчить</dt><dd>${p.easy}</dd><dt>Осторожно</dt><dd>${p.care}</dd></dl>${p.pic2?`<figure><img src="${pic(p.pic2)}" alt="${p.n}. ${p.cap}"><figcaption>${p.cap}</figcaption></figure>`:p.other?`<figure><img src="${pic(p.other)}" alt="${p.n}. Другая сторона"><figcaption>Другая сторона</figcaption></figure>`:''}</div></article>`)}
+  open(`<article class="pose top"><img style="background-image:url(img/s/${k}.webp)" src="${pic(k)}" alt="${p.n}"><button class="x" data-close>Назад</button><div class="pad"><h1>${p.n}</h1>${avoid(k)?`<p class="warn"><b>Лучше пропустить.</b> Ты бережёшь: ${careTxt(why(k))}.</p>`:''}${p.two?'<p class="soft">Делается на обе стороны</p>':''}<dl><dt>Как делать</dt><dd>${p.how}</dd><dt>Что чувствуешь</dt><dd>${p.feel}</dd><dt>Как облегчить</dt><dd>${p.easy}</dd><dt>Осторожно</dt><dd>${p.care}</dd></dl>${p.pic2?`<figure><img src="${pic(p.pic2)}" alt="${p.n}. ${p.cap}"><figcaption>${p.cap}</figcaption></figure>`:p.other?`<figure><img src="${pic(p.other)}" alt="${p.n}. Другая сторона"><figcaption>Другая сторона</figcaption></figure>`:''}</div></article>`)}
 
 // ---- свой комплекс
 const mySteps=m=>{const st=m.p.flatMap(p=>POSES[p]?.two?[{p,side:1,sec:m.s},{p,side:2,sec:m.s}]:[{p,sec:p==='cc'||p==='sava'&&m.link?m.s*2:m.s}]);return m.link?link(st):st};
-const fmtMin=st=>{const s=st.reduce((a,x)=>a+x.sec,0);return s<60?s+' сек':'около '+Math.round(s/60)+' мин'};
+const fmtMin=st=>{const s=withPre(st).reduce((a,x)=>a+x.sec,0);return s<60?s+' сек':'около '+Math.round(s/60)+' мин'};
 function builder(keep){
   const d=db.draft,y=over.scrollTop;
   open(`<div class="pose"><div class="pad"><button class="ghost" data-close>Назад</button><h1 style="font-size:32px;margin-top:16px">${d.i==null?'Новый комплекс':'Изменить комплекс'}</h1>
@@ -152,6 +181,7 @@ let P=null,lock=null;
 Sound.onfail=k=>{const b=over.querySelector(`[data-snd=${k}]`);if(b){b.textContent='Нет сети';setTimeout(()=>{b.textContent=Sound.NAMES[k]},4000)}};
 const wake=async on=>{try{if(on)lock=await navigator.wakeLock.request('screen');else{await lock?.release();lock=null}}catch(e){}};
 function start(name,steps){
+  steps=withPre(steps);
   Sound.play(db.snd);Sound.chime();wake(true);Sound.warmAll();
   [...new Set(steps.flatMap(s=>s.p==='cc'?['cow','cat']:[s.pic||s.p,POSES[s.p].pic2,POSES[s.p].other].filter(Boolean)))].forEach(p=>{new Image().src=pic(p)});
   P={name,steps,i:0,left:steps[0].sec*1000,run:true,last:performance.now(),spent:0,show:'',warn:false};
@@ -168,17 +198,17 @@ function img(p,flip){
   n.decode?n.decode().then(go,go):go()}
 function paint(){
   const s=P.steps[P.i];P.warn=false;
-  over.querySelector('.stage').classList.toggle('breath',s.p==='cc');
+  over.querySelector('.stage').classList.toggle('breath',s.p==='cc'&&!s.pre);
   over.querySelector('.talk h2').textContent=title(s.p);
   over.querySelector('.cue').textContent=s.p==='cc'?'Двигайся вместе с дыханием, в удобном темпе.':s.cue||POSES[s.p].cue;
   over.querySelector('.talk').scrollTop=0;tock()}
 function tock(){
   const s=P.steps[P.i],sec=Math.max(0,Math.ceil(P.left/1000)),nx=P.steps[P.i+1],el=s.sec*1000-P.left;
   over.querySelector('.t').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
-  let t=s.b?s.label+' · '+s.b:s.side?(s.side===1?'Первая сторона':'Другая сторона'):'';
+  let t=s.pre?(s.side===2?'Приготовься: другая сторона':'Приготовься'):s.b?s.label+' · '+s.b:s.side?(s.side===1?'Первая сторона':'Другая сторона'):'';
   if(s.tr)t='Переход';
-  if(s.p==='cc'){const inh=Math.floor(el/4500)%2===0;img(inh?'cow':'cat');t=inh?'Вдох: прогнись':'Выдох: округлись'}else{const q=POSES[s.p],half=q.pic2&&el>s.sec*500,o=s.side===2&&q.other&&!half;img(half?q.pic2:o?q.other:s.pic||s.p,s.side===2&&!o)}
-  if(sec<=(s.b||s.tr?4:7)&&nx)t='Дальше: '+(nx.p===s.p&&nx.side===2?'другая сторона':title(nx.p));
+  if(s.pre&&s.p==='cc')img('cow');else if(s.p==='cc'){const inh=Math.floor(el/4500)%2===0;img(inh?'cow':'cat');t=inh?'Вдох: прогнись':'Выдох: округлись'}else{const q=POSES[s.p],half=!s.pre&&q.pic2&&el>s.sec*500,o=s.side===2&&q.other&&!half;img(half?q.pic2:o?q.other:s.pic||s.p,s.side===2&&!o)}
+  if(!s.pre&&sec<=(s.b||s.tr?4:7)&&nx)t='Дальше: '+(nx.p===s.p&&nx.side===2?'другая сторона':title(nx.p));
   const e=over.querySelector('.side');if(e.textContent!==t)e.textContent=t;
   const all=P.steps.reduce((a,x)=>a+x.sec,0),done=P.steps.slice(0,P.i).reduce((a,x)=>a+x.sec,0)+el/1000;
   over.querySelector('.bar i').style.width=done/all*100+'%'}
@@ -187,8 +217,9 @@ function tick(){
   P.left-=d;P.spent+=d;if(P.left<=0)step(1);else tock()}
 function step(k){
   if(k<0&&P.steps[P.i].sec*1000-P.left>4000)k=0;
-  const i=Math.max(0,P.i+k);if(i>=P.steps.length)return finish();
-  P.i=i;P.left=P.steps[i].sec*1000;if(P.run)Sound.chime();paint()}
+  let i=Math.max(0,P.i+k);if(i>=P.steps.length)return finish();
+  if(k<0)while(i&&P.steps[i].pre)i--;
+  P.i=i;P.left=P.steps[i].sec*1000;if(P.run)P.steps[i].pre?Sound.low():Sound.chime();paint()}
 function pause(on){
   P.run=!on;P.last=performance.now();const b=over.querySelector('[data-pause]');if(b)b.textContent=on?'Продолжить':'Пауза';
   on?Sound.suspend():(Sound.resume(),wake(true))}
@@ -214,6 +245,8 @@ document.addEventListener('click',e=>{
   else if(has('allposes')){clearFind();scrollTo(0,0)}
   else if(has('min')){db.min=+d.min;save();render();if(!over.hidden)reflow(1)}
   else if(has('info'))info();
+  else if(has('tune'))tune();
+  else if(has('care')||has('pre'))return;
   else if(has('mix'))mix();
   else if(has('themePick')){const a=db.mix.t,i=a.indexOf(d.themePick);i<0?a.push(d.themePick):a.splice(i,1);uniqNew();mix(1)}
   else if(has('mixNew')){uniqNew();mix(1)}
@@ -221,10 +254,10 @@ document.addEventListener('click',e=>{
   else if(has('mixSave')){db.my.push({n:'Смесь: '+db.mix.t.map(k=>THEMES[k][0].toLowerCase()).join(', '),s:db.min===5?30:45,p:[...db.mix.p],link:true});save();b.textContent='Сохранено';b.disabled=true}
   else if(SETS[d.go]?.flow)flow(d.go);
   else if(has('flow'))start(SETS[d.flow].n,buildSteps(d.flow,db.min));
-  else if(has('go'))start(SETS[d.go].n,buildSteps(d.go,db.min));
+  else if(has('go'))go(d.go);
   else if(has('pose'))careful(d.pose,'Понимаю, показать',()=>{back=over.hidden?null:over.scrollTop;pose(d.pose)});
   else if(has('close')){if(back!=null){const y=back;back=null;reflow();over.scrollTop=y}else{close();render()}}
-  else if(has('my')){const m=db.my[d.my];start(m.n,mySteps(m))}
+  else if(has('my'))startMy(db.my[d.my]);
   else if(has('new')){if(!db.draft||db.draft.i!=null)db.draft={i:null,n:'',s:45,p:[],link:true};save();builder()}
   else if(has('edit')){const m=db.my[d.edit];db.draft={i:+d.edit,n:m.n,s:m.s,p:[...m.p],link:!!m.link};save();builder()}
   else if(has('sec')){db.draft.s=+d.sec;save();builder(1)}
