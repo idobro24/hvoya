@@ -78,7 +78,7 @@ function info(){
   <ul><li><b>Занятия.</b> Выбери готовое или смешанную практику и время: 5, 10 или 20 минут.</li><li><b>Позы.</b> Нажми на позу: там написано, как её делать, как облегчить и кому не подойдёт.</li><li><b>Мои.</b> Собери свой комплекс из любых поз.</li><li><b>Дни.</b> Здесь отмечаются твои занятия.</li><li><b>Звук.</b> Меняется внизу экрана во время занятия.</li></ul>
   <h3>Твои записи</h3><p>Хранятся только на этом телефоне и никуда не отправляются. Если удалить приложение, они исчезнут.</p>
   <h3>Береги себя</h3><p>Не терпи боль. При травмах, болезнях или беременности сначала посоветуйся с врачом. Позы для опытных осваивай с инструктором.</p>
-  <button class="ghost" data-ask="0">Закрыть</button><p class="ver">@${TG}. Версия 16</p></div>`;
+  <button class="ghost" data-ask="0">Закрыть</button><p class="ver">@${TG}. Версия 24</p></div>`;
   sheet.hidden=false;document.body.style.overflow='hidden';
   const off=()=>{sheet.hidden=true;document.body.style.overflow=''};
   sheet.onclick=e=>{if(e.target===sheet||e.target.closest('[data-ask]')){off();sheet.onclick=null;view.querySelector('.inf')?.focus({preventScroll:true})}};
@@ -109,7 +109,7 @@ function mix(keep){
 const reflow=k=>flowId==='mix'?mix(k):flow(flowId,k);
 let back=null;
 function pose(k){const p=POSES[k];
-  open(`<article class="pose top"><img src="${pic(k)}" alt="${p.n}"><button class="x" data-close>Назад</button><div class="pad"><h1>${p.n}</h1>${p.two?'<p class="soft">Делается на обе стороны</p>':''}<dl><dt>Как делать</dt><dd>${p.how}</dd><dt>Что чувствуешь</dt><dd>${p.feel}</dd><dt>Как облегчить</dt><dd>${p.easy}</dd><dt>Осторожно</dt><dd>${p.care}</dd></dl>${p.pic2?`<figure><img src="${pic(p.pic2)}" alt="${p.n}. ${p.cap}"><figcaption>${p.cap}</figcaption></figure>`:''}</div></article>`)}
+  open(`<article class="pose top"><img src="${pic(k)}" alt="${p.n}"><button class="x" data-close>Назад</button><div class="pad"><h1>${p.n}</h1>${p.two?'<p class="soft">Делается на обе стороны</p>':''}<dl><dt>Как делать</dt><dd>${p.how}</dd><dt>Что чувствуешь</dt><dd>${p.feel}</dd><dt>Как облегчить</dt><dd>${p.easy}</dd><dt>Осторожно</dt><dd>${p.care}</dd></dl>${p.pic2?`<figure><img src="${pic(p.pic2)}" alt="${p.n}. ${p.cap}"><figcaption>${p.cap}</figcaption></figure>`:p.other?`<figure><img src="${pic(p.other)}" alt="${p.n}. Другая сторона"><figcaption>Другая сторона</figcaption></figure>`:''}</div></article>`)}
 
 // ---- свой комплекс
 const mySteps=m=>{const st=m.p.flatMap(p=>POSES[p]?.two?[{p,side:1,sec:m.s},{p,side:2,sec:m.s}]:[{p,sec:p==='cc'||p==='sava'&&m.link?m.s*2:m.s}]);return m.link?link(st):st};
