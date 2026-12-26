@@ -15,7 +15,7 @@ if(navigator.standalone===true){
   root.classList.add('ios-app');fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300))}
 // Записи хранятся только в телефоне
 const KEY='hvoya.v1';
-let db={min:10,snd:'forest',log:[],my:[],draft:null,mix:{t:['legs','flex','back'],p:null,m:0},care:[],pre:5,br:{n:5,o:4}};
+let db={min:10,snd:'forest',log:[],my:[],draft:null,mix:{t:['legs','flex','back'],p:null,m:0},care:[],pre:5,br:{n:5,p:0}};
 try{db={...db,...JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('roscha.v1')||'{}')}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
 
@@ -101,7 +101,7 @@ function info(){
   <h3>Связь</h3><p>Есть идея или что-то не работает? Напиши мне.</p>
   <a class="main tg" href="https://t.me/${TG}" target="_blank" rel="noopener">Написать в Telegram</a>
   <h3>Как пользоваться</h3>
-  <ul><li><b>Занятия.</b> Выбери готовое или смешанную практику и время: 5, 10 или 20 минут.</li><li><b>Настроить занятие.</b> Отметь, что нужно беречь, и выбери паузу на смену позы.</li><li><b>Дыхание.</b> Круг растёт на вдохе и уменьшается на выдохе, а звук подсказывает, когда менять пальцы.</li><li><b>Позы.</b> Найди позу по названию или выбери раздел. Нажми на неё: там написано, как её делать, как облегчить и кому не подойдёт.</li><li><b>Мои.</b> Собери свой комплекс из любых поз.</li><li><b>Дни.</b> Здесь отмечаются твои занятия.</li><li><b>Звук.</b> Меняется внизу экрана во время занятия.</li></ul>
+  <ul><li><b>Занятия.</b> Выбери готовое или смешанную практику и время: 5, 10 или 20 минут.</li><li><b>Настроить занятие.</b> Отметь, что нужно беречь, и выбери паузу на смену позы.</li><li><b>Дыхание.</b> На вдохе прожилки листа наполняются светом, на выдохе зеленеют, а звук подсказывает, когда менять пальцы.</li><li><b>Позы.</b> Найди позу по названию или выбери раздел. Нажми на неё: там написано, как её делать, как облегчить и кому не подойдёт.</li><li><b>Мои.</b> Собери свой комплекс из любых поз.</li><li><b>Дни.</b> Здесь отмечаются твои занятия.</li><li><b>Звук.</b> Меняется внизу экрана во время занятия.</li></ul>
   <h3>Твои записи</h3><p>Хранятся только на этом телефоне и никуда не отправляются. Если удалить приложение, они исчезнут.</p>
   <h3>Береги себя</h3><p>Не терпи боль. При травмах, болезнях или беременности сначала посоветуйся с врачом. Позы для опытных осваивай с инструктором.</p>
   <button class="ghost" data-ask="0">Закрыть</button><p class="ver">@${TG}. Версия ${VER}</p></div>`;
@@ -159,12 +159,12 @@ function mix(keep){
 const reflow=k=>flowId==='mix'?mix(k):flowId==='breath'?breath(k):flow(flowId,k);
 // ---- дыхание
 const sndBar=()=>`<div class="snd" role="group" aria-label="Звук">${Object.entries(Sound.NAMES).map(([k,n])=>`<button data-snd="${k}" aria-pressed="${k===db.snd}">${n}</button>`).join('')}</div>`;
-function brMin(){const s=breathSteps(db.br.n,db.br.o).reduce((a,x)=>a+x.sec,0);return `${plural(db.br.n,'цикл','цикла','циклов')}, около ${plural(Math.round(s/60),'минуты','минут','минут')}`}
+function brMin(){const s=breathSteps(db.br.n,db.br.p).reduce((a,x)=>a+x.sec,0);return `${plural(db.br.n,'цикл','цикла','циклов')}, около ${plural(Math.round(s/60),'минуты','минут','минут')}`}
 function breath(keep){
   const x=BREATH.nadi,y=over.scrollTop;flowId='breath';
   open(`<div class="pose"><div class="pad"><button class="ghost" data-close>Назад</button><h1 style="font-size:34px;margin:16px 0 8px">Дыхание</h1><h2 style="margin:0 0 8px">${x.n}</h2><p class="soft">${x.about}</p></div>
   <section class="now" style="margin-top:18px"><p style="margin-top:0">Сколько циклов</p><div class="mins" role="group" aria-label="Сколько циклов">${[5,8,12].map(n=>`<button data-bn="${n}" aria-pressed="${n===db.br.n}">${n}</button>`).join('')}</div>
-  <p>Счёт на вдох и выдох</p><div class="mins" role="group" aria-label="Счёт на вдох и выдох">${[4,6].map(o=>`<button data-bo="${o}" aria-pressed="${o===db.br.o}">${IN} и ${o}</button>`).join('')}</div>
+  <p>Счёт на вдох и выдох</p><div class="mins" role="group" aria-label="Счёт на вдох и выдох">${PACE.map(([a,o],i)=>`<button data-bo="${i}" aria-pressed="${i===(db.br.p||0)}">${a} и ${o}</button>`).join('')}</div>
   <p>${brMin()}</p><button class="main wide" data-bhand>Начать</button></section>
   <div class="pad"><h2 style="margin-top:0">Положение пальцев</h2>${fingers(x)}<div class="duo">${[['breath-thumb','Большой палец закрывает правую ноздрю'],['breath-pinky','Мизинец закрывает левую ноздрю']].map(([p,t])=>`<figure><img src="img/${p}.jpg" alt=""><figcaption>${t}</figcaption></figure>`).join('')}</div><h2>Как делать</h2><ol class="how">${x.how.map(t=>`<li>${t}</li>`).join('')}</ol><p style="margin-top:14px">${x.tip}</p>
   <dl><dt>Осторожно</dt><dd>${x.care}</dd></dl></div></div>`);
@@ -179,22 +179,62 @@ function handScreen(){
   <button class="main wide" data-bgo>Пальцы на месте, начать</button></div></div>`)}
 function startBreath(){
   Sound.play(db.snd);Sound.low();wake(true);Sound.warmAll();
-  const steps=breathSteps(db.br.n,db.br.o);
+  const steps=breathSteps(db.br.n,db.br.p);
   P={name:BREATH.nadi.n,steps,i:0,left:steps[0].sec*1000,run:true,last:performance.now(),spent:0,br:true};
   open(`<div class="play br"><button class="x" data-quit>Закончить</button>
-  <div class="face">${['thumb','pinky'].map(f=>`<img data-f="${f}" src="img/breath-${f}-face.webp" alt="">`).join('')}</div><div class="air"><div class="orb"><i></i><b role="timer"></b></div></div>
+  <div class="face">${['thumb','pinky'].map(f=>`<img data-f="${f}" src="img/breath-${f}-face.webp" alt="">`).join('')}</div><div class="air"><div class="orb"><canvas aria-hidden="true"></canvas><b role="timer"></b></div></div>
   <div class="talk"><p class="cyc"></p><h2 aria-live="polite"></h2><p class="w"></p><p class="cue"></p></div><div class="bar"><i></i></div>
   <div class="ctl one"><button class="big" data-pause>Пауза</button></div>${sndBar()}</div>`);
-  paint();P.iv=setInterval(tick,100)}
+  paint();P.iv=setInterval(tick,100);bloom()}
 function paintBreath(){
   const s=P.steps[P.i],q=x=>over.querySelector(x);
   q('.cyc').textContent=s.pre?BREATH.nadi.n:`Цикл ${s.c} из ${s.n}`;q('.talk h2').textContent=s.t;q('.w').textContent=s.w;q('.cue').textContent=s.f;const f=q('.cue');f.classList.remove('flash');if(s.finger){void f.offsetWidth;f.classList.add('flash')}
   over.querySelectorAll('.face img').forEach(n=>n.classList.toggle('on',n.dataset.f===(s.s==='r'?'pinky':'thumb')));
   tock()}
+// Лист, как лёгкое: на вдохе прожилки наполняются золотом от черешка до краёв, на выдохе снова зеленеют
+// Координаты: черешок внизу (y = .74), кончик вверху (y = -.96)
+const LEAF=(()=>{
+  const Y=t=>.74-1.7*t,W=t=>t<=0||t>=1?0:.6*Math.sin(Math.PI*t**.74)**.82,mid=y=>.035*Math.sin((y+.96)*2),veins=[];
+  // линия из точек, d: сколько воздуху идти до каждой точки
+  const curve=(x0,y0,cx,cy,x1,y1,d0,w)=>{const p=[];let d=d0,px=x0,py=y0;for(let i=0;i<=14;i++){const u=i/14,x=(1-u)**2*x0+2*u*(1-u)*cx+u*u*x1,y=(1-u)**2*y0+2*u*(1-u)*cy+u*u*y1;d+=Math.hypot(x-px,y-py);p.push([x,y,d]);px=x;py=y}veins.push({p,w});return p};
+  const inside=(x,y)=>Math.abs(x-mid(y))<.93*W((.74-y)/1.7);
+  const main=[];{let d=0,px=mid(.95),py=.95;for(let i=0;i<=60;i++){const y=.95-1.86*i/60,x=mid(y);d+=Math.hypot(x-px,y-py);main.push([x,y,d]);px=x;py=y}veins.push({p:main,w:3.4})}
+  for(let i=0;i<8;i++)[-1,1].forEach(q=>{
+    const t=.07+i*.105+(q>0?.03:0),y0=Y(t),m=main.reduce((a,b)=>Math.abs(b[1]-y0)<Math.abs(a[1]-y0)?b:a),t1=Math.min(.965,t+.2-.008*i),x1=mid(Y(t1))+q*.9*W(t1),y1=Y(t1);
+    const v=curve(m[0],m[1],m[0]+(x1-m[0])*.55,m[1]+(y1-m[1])*.28,x1,y1,m[2],2);
+    [4,6,8,10,12].forEach((j,n)=>{
+      const[x,y,d]=v[j],[nx,ny]=v[j+1],a=Math.atan2(ny-y,nx-x)+(n%2?1:-1)*q*.72;let l=.17*(1-n*.12)*(1-i*.06);
+      while(l>.03&&!inside(x+Math.cos(a)*l,y+Math.sin(a)*l))l*=.8;
+      if(l<=.03)return;
+      const b=curve(x,y,x+Math.cos(a)*l*.5+.01,y+Math.sin(a)*l*.5,x+Math.cos(a)*l,y+Math.sin(a)*l,d,1.1);
+      if(l>.08)[-1,1].forEach(z=>{const[bx,by,bd]=b[8],c=a+z*.7,k=l*.38;if(inside(bx+Math.cos(c)*k,by+Math.sin(c)*k))curve(bx,by,bx+Math.cos(c)*k*.5,by+Math.sin(c)*k*.5,bx+Math.cos(c)*k,by+Math.sin(c)*k,bd,.7)})})});
+  const edge=[];for(let i=0;i<=60;i++){const t=i/60;edge.push([mid(Y(t))+W(t),Y(t)])}for(let i=60;i>=0;i--){const t=i/60;edge.push([mid(Y(t))-W(t),Y(t)])}
+  return{veins,edge,max:Math.max(...veins.map(v=>v.p.at(-1)[2]))}})();
+function bloom(){
+  const c=over.querySelector('.orb canvas');if(!c||!P?.br)return;
+  const still=matchMedia('(prefers-reduced-motion:reduce)').matches,g=c.getContext('2d'),D=Math.min(3,devicePixelRatio||1);
+  const mix=(a,b,k)=>a.map((x,i)=>Math.round(x+(b[i]-x)*k)).join(',');
+  const draw=now=>{
+    if(!P?.br||!c.isConnected)return;requestAnimationFrame(draw);
+    const S=c.clientWidth;if(!S)return;if(c.width!==Math.round(S*D))c.width=c.height=Math.round(S*D);
+    const s=P.steps[P.i],left=P.left-(P.run?Math.min(now-P.last,200):0),lead=s.lead||0,k=Math.min(1,Math.max(0,(s.sec-left/1000-lead)/(s.sec-lead))),e=(1-Math.cos(Math.PI*k))/2,v=s.pre?0:s.k==='in'?e:1-e;
+    const R=S/2,z=R*(.88+.1*v),L=S/260;g.setTransform(D,0,0,D,R*D,R*D);g.clearRect(-R,-R,S,S);
+    const glow=g.createRadialGradient(0,0,0,0,0,R);glow.addColorStop(0,`rgba(255,217,138,${.06+.26*v})`);glow.addColorStop(1,'rgba(255,217,138,0)');g.fillStyle=glow;g.fillRect(-R,-R,S,S);
+    if(!still)g.rotate(Math.sin(now/2600)*.018);
+    g.beginPath();LEAF.edge.forEach(([x,y],i)=>i?g.lineTo(x*z,y*z):g.moveTo(x*z,y*z));g.closePath();
+    const f=g.createLinearGradient(0,.74*z,0,-.96*z);f.addColorStop(0,`rgb(${mix([78,104,62],[112,120,58],v)})`);f.addColorStop(1,`rgb(${mix([126,154,98],[168,170,92],v)})`);
+    g.fillStyle=f;g.fill();g.lineWidth=1.4*L;g.strokeStyle='rgba(200,216,174,.8)';g.stroke();
+    g.lineCap=g.lineJoin='round';
+    const line=(p,w,to)=>{g.beginPath();g.moveTo(p[0][0]*z,p[0][1]*z);for(let i=1;i<p.length;i++){const[a,b,d]=p[i];if(d<=to)g.lineTo(a*z,b*z);else{const o=p[i-1],q=(to-o[2])/(d-o[2]||1);if(q>0)g.lineTo((o[0]+(a-o[0])*q)*z,(o[1]+(b-o[1])*q)*z);break}}g.lineWidth=w;g.stroke()};
+    g.strokeStyle='rgba(183,203,154,.75)';LEAF.veins.forEach(x=>line(x.p,x.w*L,9));
+    const to=v*LEAF.max*1.02;
+    if(to>.01){const on=LEAF.veins.filter(x=>x.p[0][2]<to);
+      g.strokeStyle='rgba(255,196,92,.28)';on.forEach(x=>line(x.p,(x.w*2.4+1.5)*L,to));
+      g.strokeStyle='#ffe2a3';on.forEach(x=>line(x.p,x.w*1.15*L,to))}};
+  requestAnimationFrame(draw)}
 function tockBreath(){
-  const s=P.steps[P.i],k=Math.min(1,1-P.left/(s.sec*1000)),e=(1-Math.cos(Math.PI*k))/2,v=s.pre?0:s.k==='in'?e:1-e;
-  over.querySelector('.orb i').style.transform=`scale(${(.5+.5*v).toFixed(3)})`;
-  over.querySelector('.orb b').textContent=Math.max(1,Math.ceil(P.left/1000));
+  const s=P.steps[P.i],into=s.sec-P.left/1000<(s.lead||0);
+  over.querySelector('.orb b').textContent=into?'':Math.max(1,Math.ceil(P.left/1000));
   const all=P.steps.reduce((a,x)=>a+x.sec,0),done=P.steps.slice(0,P.i).reduce((a,x)=>a+x.sec,0)+s.sec-P.left/1000;
   over.querySelector('.bar i').style.width=done/all*100+'%'}
 let back=null;
@@ -266,9 +306,9 @@ function pause(on){
   P.run=!on;P.last=performance.now();const b=over.querySelector('[data-pause]');if(b)b.textContent=on?'Продолжить':'Пауза';
   on?Sound.suspend():(Sound.resume(),wake(true))}
 function log(){db.log.push({d:key(new Date()),n:P.name,m:Math.max(1,Math.round(P.spent/60000))});save();picked=key(new Date());month=new Date();month.setDate(1)}
-function leave(){clearInterval(P.iv);Sound.resume();Sound.stop();wake(false);P=null;close();render()}
+function leave(){clearInterval(P.iv);Sound.hush();wake(false);P=null;close();render()}
 function finish(){
-  const real=P.spent>=60000;if(real)log();clearInterval(P.iv);Sound.end();
+  const real=P.spent>=60000;if(real)log();clearInterval(P.iv);P.br?Sound.calm():Sound.end();
   const m=Math.round(P.spent/60000);
   ask('Готово',real?`Время для себя: ${plural(m,'минута','минуты','минут')}. Не спеши вставать, подыши спокойно.`:'Занятие пройдено. В календарь попадают занятия от минуты.',[['Закрыть',leave]])}
 function quit(){
@@ -289,7 +329,7 @@ document.addEventListener('click',e=>{
   else if(has('info'))info();
   else if(has('tune'))tune();
   else if(has('breath'))breath();
-  else if(has('bn')||has('bo')){has('bn')?db.br.n=+d.bn:db.br.o=+d.bo;save();breath(1)}
+  else if(has('bn')||has('bo')){has('bn')?db.br.n=+d.bn:db.br.p=+d.bo;save();breath(1)}
   else if(has('bhand'))handScreen();
   else if(has('finger'))Sound[d.finger](brSnd());
   else if(has('fs')){db.br.s=d.fs;save();b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));Sound.pinky(d.fs);clearTimeout(b.parentNode.t);b.parentNode.t=setTimeout(()=>Sound.thumb(d.fs),1300)}

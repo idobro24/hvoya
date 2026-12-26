@@ -1,10 +1,14 @@
 // Лес, чаши и дождь создаёт само приложение. Глюкофон и калимба сочинены для «Волны», здесь море тише: 80 секунд по кругу без шва
 const Sound=(()=>{
-let ac,out,bed,timer,gust,kind='',onfail=()=>{};
+let ac,out,room,bed,timer,gust,kind='',onfail=()=>{};
 const NAMES={forest:'Лес',tongue:'Глюкофон',kalimba:'Калимба',bowls:'Чаши',rain:'Дождь',off:'Тихо'};
+// Звук никогда не обрывается на полуслове: сначала плавно затихает, потом останавливается
+let nap,low0=false;
+const fresh=()=>{out=ac.createGain();out.connect(ac.destination);room=null;low0=false};
+function fade(v,sec){const g=out.gain,t=ac.currentTime;low0=!v;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(v,t+sec)}
 function init(){
-  if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;ac=new C();out=ac.createGain();out.connect(ac.destination)}
-  if(ac.state!=='running')ac.resume().catch(()=>{});
+  if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;ac=new C();fresh()}
+  clearTimeout(nap);if(ac.state!=='running')ac.resume().catch(()=>{});if(low0)fade(1,.35);
   return true}
 // Мелодия загружается и распаковывается заранее, чтобы звучать сразу после нажатия
 const tunes={};
@@ -40,7 +44,6 @@ function bird(to){
     g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.022,s+.03);g.gain.linearRampToValueAtTime(0,s+.13);
     o.connect(g).connect(to);o.start(s);o.stop(s+.15)}}
 // Мягкие звуки для дыхания: плавное начало, без металла, с лёгким эхом. Высота каждый раз чуть другая, чтобы не звучало как сигнал
-let room;
 function air(){
   if(!room){
     const n=ac.sampleRate*1.8|0,b=ac.createBuffer(2,n,ac.sampleRate),c=ac.createConvolver(),w=ac.createGain();
@@ -94,5 +97,9 @@ return{NAMES,play,warm,warmAll:()=>TUNES.reduce((p,k)=>p.then(()=>warm(k)),Promi
   // Смена пальцев: для мизинца звук выше, для большого пальца ниже. На вдохе тот же звук совсем тихо
   thumb(k){if(init())SOFT[k](.62,1)},pinky(k){if(init())SOFT[k](1,1)},soft(k){if(init())SOFT[k](.8,.3)},
   end(){if(init()){bowl(392,.07,6,out);bowl(523.3,.06,7,out,1.4)}},
-  suspend(){ac&&ac.suspend().catch(()=>{})},resume(){ac&&ac.resume().catch(()=>{})}}
+  calm(){if(init())SOFT.cup(.75,1.3)},
+  suspend(){if(!ac)return;fade(0,.3);clearTimeout(nap);nap=setTimeout(()=>ac.suspend().catch(()=>{}),380)},
+  resume(){if(ac)init()},
+  // Выход из занятия: всё, что ещё звучит, затихает и больше не доигрывает
+  hush(){if(!ac)return;clearTimeout(nap);const o=out,quiet=low0||ac.state!=='running';if(!quiet)fade(0,.6);stop();setTimeout(()=>o.disconnect(),quiet?0:700);fresh()}}
 })();
