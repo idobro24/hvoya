@@ -201,3 +201,9 @@ main{position:relative}
 .orb b{position:relative;font:500 46px/1 "Golos Text",system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#1b271b}
 .br .talk{flex:0 0 auto}.br .w{font-size:20px}.br .bar{margin-top:12px}
 .ctl.one{grid-template-columns:1fr}
+.hand{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.hand li{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border-radius:14px;padding:10px 14px;min-height:64px}
+.hand b{display:block;font-weight:600}.hand .act{border:1.5px solid var(--leaf)}.hand .act b{color:var(--leaf)}.hand button{flex:none}
+.br .cue{padding:6px 14px;border-radius:12px;width:fit-content;margin:6px auto}
+.br .flash{animation:flash 1.6s ease-out}@keyframes flash{0%,35%{background:#c8d8ae;color:#1b271b}100%{background:#c8d8ae00}}
+@media (prefers-reduced-motion:reduce){.br .flash{background:#c8d8ae;color:#1b271b}}

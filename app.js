@@ -101,7 +101,7 @@ function info(){
   <h3>Связь</h3><p>Есть идея или что-то не работает? Напиши мне.</p>
   <a class="main tg" href="https://t.me/${TG}" target="_blank" rel="noopener">Написать в Telegram</a>
   <h3>Как пользоваться</h3>
-  <ul><li><b>Занятия.</b> Выбери готовое или смешанную практику и время: 5, 10 или 20 минут.</li><li><b>Настроить занятие.</b> Отметь, что нужно беречь, и выбери паузу на смену позы.</li><li><b>Дыхание.</b> Круг растёт на вдохе и уменьшается на выдохе, под ним написано, какая ноздря открыта.</li><li><b>Позы.</b> Найди позу по названию или выбери раздел. Нажми на неё: там написано, как её делать, как облегчить и кому не подойдёт.</li><li><b>Мои.</b> Собери свой комплекс из любых поз.</li><li><b>Дни.</b> Здесь отмечаются твои занятия.</li><li><b>Звук.</b> Меняется внизу экрана во время занятия.</li></ul>
+  <ul><li><b>Занятия.</b> Выбери готовое или смешанную практику и время: 5, 10 или 20 минут.</li><li><b>Настроить занятие.</b> Отметь, что нужно беречь, и выбери паузу на смену позы.</li><li><b>Дыхание.</b> Круг растёт на вдохе и уменьшается на выдохе, а звук подсказывает, когда менять пальцы.</li><li><b>Позы.</b> Найди позу по названию или выбери раздел. Нажми на неё: там написано, как её делать, как облегчить и кому не подойдёт.</li><li><b>Мои.</b> Собери свой комплекс из любых поз.</li><li><b>Дни.</b> Здесь отмечаются твои занятия.</li><li><b>Звук.</b> Меняется внизу экрана во время занятия.</li></ul>
   <h3>Твои записи</h3><p>Хранятся только на этом телефоне и никуда не отправляются. Если удалить приложение, они исчезнут.</p>
   <h3>Береги себя</h3><p>Не терпи боль. При травмах, болезнях или беременности сначала посоветуйся с врачом. Позы для опытных осваивай с инструктором.</p>
   <button class="ghost" data-ask="0">Закрыть</button><p class="ver">@${TG}. Версия ${VER}</p></div>`;
@@ -165,10 +165,16 @@ function breath(keep){
   open(`<div class="pose"><div class="pad"><button class="ghost" data-close>Назад</button><h1 style="font-size:34px;margin:16px 0 8px">Дыхание</h1><h2 style="margin:0 0 8px">${x.n}</h2><p class="soft">${x.about}</p></div>
   <section class="now" style="margin-top:18px"><p style="margin-top:0">Сколько циклов</p><div class="mins" role="group" aria-label="Сколько циклов">${[5,8,12].map(n=>`<button data-bn="${n}" aria-pressed="${n===db.br.n}">${n}</button>`).join('')}</div>
   <p>Счёт на вдох и выдох</p><div class="mins" role="group" aria-label="Счёт на вдох и выдох">${[4,6].map(o=>`<button data-bo="${o}" aria-pressed="${o===db.br.o}">${IN} и ${o}</button>`).join('')}</div>
-  <p>${brMin()}</p><button class="main wide" data-bgo>Начать</button></section>
-  <div class="pad"><h2 style="margin-top:0">Как делать</h2><ol class="how">${x.how.map(t=>`<li>${t}</li>`).join('')}</ol><p style="margin-top:14px">${x.tip}</p>
+  <p>${brMin()}</p><button class="main wide" data-bhand>Начать</button></section>
+  <div class="pad"><h2 style="margin-top:0">Положение пальцев</h2>${fingers(x)}<h2>Как делать</h2><ol class="how">${x.how.map(t=>`<li>${t}</li>`).join('')}</ol><p style="margin-top:14px">${x.tip}</p>
   <dl><dt>Осторожно</dt><dd>${x.care}</dd></dl></div></div>`);
   if(keep)over.scrollTop=y}
+const fingers=x=>`<ul class="hand">${x.hand.map(([n,t,s])=>`<li${s?' class="act"':''}><span><b>${n}</b>${t}</span>${s?`<button class="ghost" data-finger="${s}" aria-label="Послушать звук: ${n.toLowerCase()}">Звук</button>`:''}</li>`).join('')}</ul>`;
+// Сначала спокойно ставим пальцы, занятие начинается по кнопке
+function handScreen(){
+  open(`<div class="pose"><div class="pad"><button class="ghost" data-breath>Назад</button><h1 style="font-size:34px;margin:16px 0 8px">Сначала пальцы</h1><p class="soft">Подними правую руку к лицу и поставь пальцы так.</p>${fingers(BREATH.nadi)}
+  <p style="margin:16px 0 18px">Перед каждым выдохом пальцы меняются, и ты услышишь звук: две ноты вверх для мизинца, две ноты вниз для большого пальца. Можно закрыть глаза.</p>
+  <button class="main wide" data-bgo>Пальцы на месте, начать</button></div></div>`)}
 function startBreath(){
   Sound.play(db.snd);Sound.low();wake(true);Sound.warmAll();
   const steps=breathSteps(db.br.n,db.br.o);
@@ -180,8 +186,8 @@ function startBreath(){
   paint();P.iv=setInterval(tick,100)}
 function paintBreath(){
   const s=P.steps[P.i],q=x=>over.querySelector(x);
-  q('.cyc').textContent=s.pre?BREATH.nadi.n:`Цикл ${s.c} из ${s.n}`;q('.talk h2').textContent=s.t;q('.w').textContent=s.w;q('.cue').textContent=s.f;
-  over.querySelectorAll('.nos').forEach(n=>{const on=!s.pre&&n.dataset.n===s.s;n.classList.toggle('on',on);n.querySelector('small').textContent=s.pre?'':on?'открыта':'закрыта'});
+  q('.cyc').textContent=s.pre?BREATH.nadi.n:`Цикл ${s.c} из ${s.n}`;q('.talk h2').textContent=s.t;q('.w').textContent=s.w;q('.cue').textContent=s.f;const f=q('.cue');f.classList.remove('flash');if(s.finger){void f.offsetWidth;f.classList.add('flash')}
+  over.querySelectorAll('.nos').forEach(n=>{const on=!s.pre&&n.dataset.n===s.s;n.classList.toggle('on',on);n.querySelector('small').textContent=on?'открыта':n.dataset.n==='r'?(s.pre?'':'большой палец'):s.pre?'':'мизинец'});
   tock()}
 function tockBreath(){
   const s=P.steps[P.i],k=Math.min(1,1-P.left/(s.sec*1000)),e=(1-Math.cos(Math.PI*k))/2,v=s.pre?0:s.k==='in'?e:1-e;
@@ -253,7 +259,7 @@ function step(k){
   if(k<0&&P.steps[P.i].sec*1000-P.left>4000)k=0;
   let i=Math.max(0,P.i+k);if(i>=P.steps.length)return finish();
   if(k<0)while(i&&P.steps[i].pre)i--;
-  P.i=i;P.left=P.steps[i].sec*1000;if(P.run)P.steps[i].pre||P.steps[i].k==='out'?Sound.low():Sound.chime();paint()}
+  P.i=i;P.left=P.steps[i].sec*1000;if(P.run){const s=P.steps[i];P.br?Sound[s.finger||'soft']():s.pre?Sound.low():Sound.chime()}paint()}
 function pause(on){
   P.run=!on;P.last=performance.now();const b=over.querySelector('[data-pause]');if(b)b.textContent=on?'Продолжить':'Пауза';
   on?Sound.suspend():(Sound.resume(),wake(true))}
@@ -282,6 +288,8 @@ document.addEventListener('click',e=>{
   else if(has('tune'))tune();
   else if(has('breath'))breath();
   else if(has('bn')||has('bo')){has('bn')?db.br.n=+d.bn:db.br.o=+d.bo;save();breath(1)}
+  else if(has('bhand'))handScreen();
+  else if(has('finger'))Sound[d.finger]();
   else if(has('bgo'))startBreath();
   else if(has('care')||has('pre'))return;
   else if(has('mix'))mix();

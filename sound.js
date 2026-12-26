@@ -73,6 +73,10 @@ function play(k){
 return{NAMES,play,warm,warmAll:()=>TUNES.reduce((p,k)=>p.then(()=>warm(k)),Promise.resolve()),stop,init,set onfail(f){onfail=f},
   chime(){if(init())bowl(523.3,.04,3.5,out)},
   low(){if(init())bowl(392,.03,2.6,out)},
+  // Смена пальцев: большой палец две ноты вниз, мизинец две ноты вверх. Вдох одна тихая
+  thumb(){if(init()){bowl(440,.05,1.4,out);bowl(329.6,.05,1.8,out,.22)}},
+  pinky(){if(init()){bowl(587.3,.045,1.4,out);bowl(784,.045,1.8,out,.22)}},
+  soft(){if(init())bowl(523.3,.018,1.6,out)},
   end(){if(init()){bowl(392,.07,6,out);bowl(523.3,.06,7,out,1.4)}},
   suspend(){ac&&ac.suspend().catch(()=>{})},resume(){ac&&ac.resume().catch(()=>{})}}
 })();
