@@ -15,7 +15,7 @@ if(navigator.standalone===true){
   root.classList.add('ios-app');fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300))}
 // Записи хранятся только в телефоне
 const KEY='hvoya.v1';
-let db={min:10,snd:'forest',log:[],my:[],draft:null,mix:{t:['legs','flex','back'],p:null,m:0},care:[],pre:5};
+let db={min:10,snd:'forest',log:[],my:[],draft:null,mix:{t:['legs','flex','back'],p:null,m:0},care:[],pre:5,br:{n:5,o:4}};
 try{db={...db,...JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('roscha.v1')||'{}')}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
 
@@ -49,7 +49,7 @@ home(){
   <section class="now"><div class="pick"><img ${th(s.img)} alt="${esc(title(s.img))}"><div><h2>${s.n}</h2><p>${s.d}</p></div></div>
   <div class="mins" role="group" aria-label="Длительность">${[5,10,20].map(m=>`<button data-min="${m}" aria-pressed="${m===db.min}">${m} мин</button>`).join('')}</div>
   <button class="main wide" data-go="${c}">Начать</button>${tuneBtn()}</section>
-  <div class="pad"><h2 style="margin-top:0">Другие занятия</h2><div class="list"><button class="row" data-mix><img ${th('dog')} alt=""><span><h3>Смешанная практика</h3><small>Выбери темы, а «Хвоя» соберёт из них занятие с плавными переходами</small></span></button>${Object.entries(SETS).filter(([k])=>k!==c).sort(([a],[b])=>c==='pm'||c==='night'?(b==='moon')-(a==='moon'):0).map(([k,x])=>`<button class="row" data-go="${k}"><img ${th(x.img)} alt=""><span><h3>${x.n}</h3><small>${x.d}</small><small>${fitsMe(k,db.min)?db.min+' мин':'Сейчас не подходит'}</small></span></button>`).join('')}</div>
+  <div class="pad"><h2 style="margin-top:0">Другие занятия</h2><div class="list"><button class="row" data-mix><img ${th('dog')} alt=""><span><h3>Смешанная практика</h3><small>Выбери темы, а «Хвоя» соберёт из них занятие с плавными переходами</small></span></button><button class="row" data-breath><img ${th('siddha')} alt=""><span><h3>Дыхание</h3><small>${BREATH.nadi.n}. ${BREATH.nadi.d}</small><small>${brMin()}</small></span></button>${Object.entries(SETS).filter(([k])=>k!==c).sort(([a],[b])=>c==='pm'||c==='night'?(b==='moon')-(a==='moon'):0).map(([k,x])=>`<button class="row" data-go="${k}"><img ${th(x.img)} alt=""><span><h3>${x.n}</h3><small>${x.d}</small><small>${fitsMe(k,db.min)?db.min+' мин':'Сейчас не подходит'}</small></span></button>`).join('')}</div>
   <p class="soft" style="margin-top:20px">Двигайся мягко и не терпи боль: если больно, выйди из позы. При травмах, болезнях или беременности сначала посоветуйся с врачом.</p></div>`},
 poses(){
   return `<div class="pad"><h1>Позы</h1><p class="soft">Нажми на позу, чтобы узнать, как её делать и как облегчить.</p>
@@ -101,7 +101,7 @@ function info(){
   <h3>Связь</h3><p>Есть идея или что-то не работает? Напиши мне.</p>
   <a class="main tg" href="https://t.me/${TG}" target="_blank" rel="noopener">Написать в Telegram</a>
   <h3>Как пользоваться</h3>
-  <ul><li><b>Занятия.</b> Выбери готовое или смешанную практику и время: 5, 10 или 20 минут.</li><li><b>Настроить занятие.</b> Отметь, что нужно беречь, и выбери паузу на смену позы.</li><li><b>Позы.</b> Найди позу по названию или выбери раздел. Нажми на неё: там написано, как её делать, как облегчить и кому не подойдёт.</li><li><b>Мои.</b> Собери свой комплекс из любых поз.</li><li><b>Дни.</b> Здесь отмечаются твои занятия.</li><li><b>Звук.</b> Меняется внизу экрана во время занятия.</li></ul>
+  <ul><li><b>Занятия.</b> Выбери готовое или смешанную практику и время: 5, 10 или 20 минут.</li><li><b>Настроить занятие.</b> Отметь, что нужно беречь, и выбери паузу на смену позы.</li><li><b>Дыхание.</b> Круг растёт на вдохе и уменьшается на выдохе, под ним написано, какая ноздря открыта.</li><li><b>Позы.</b> Найди позу по названию или выбери раздел. Нажми на неё: там написано, как её делать, как облегчить и кому не подойдёт.</li><li><b>Мои.</b> Собери свой комплекс из любых поз.</li><li><b>Дни.</b> Здесь отмечаются твои занятия.</li><li><b>Звук.</b> Меняется внизу экрана во время занятия.</li></ul>
   <h3>Твои записи</h3><p>Хранятся только на этом телефоне и никуда не отправляются. Если удалить приложение, они исчезнут.</p>
   <h3>Береги себя</h3><p>Не терпи боль. При травмах, болезнях или беременности сначала посоветуйся с врачом. Позы для опытных осваивай с инструктором.</p>
   <button class="ghost" data-ask="0">Закрыть</button><p class="ver">@${TG}. Версия ${VER}</p></div>`;
@@ -156,7 +156,39 @@ function mix(keep){
   <div class="acts"><button class="ghost" data-mix-new style="flex:1">Другой вариант</button><button class="ghost" data-mix-save style="flex:1">Сохранить в «Мои»</button></div>
   <p class="soft" style="margin-top:20px">Двигайся мягко и не терпи боль. Если поза не подходит, нажми на неё и прочитай, как облегчить, или во время занятия нажми «Дальше».</p></div>`:''}</div>`);
   if(keep)over.scrollTop=y}
-const reflow=k=>flowId==='mix'?mix(k):flow(flowId,k);
+const reflow=k=>flowId==='mix'?mix(k):flowId==='breath'?breath(k):flow(flowId,k);
+// ---- дыхание
+const sndBar=()=>`<div class="snd" role="group" aria-label="Звук">${Object.entries(Sound.NAMES).map(([k,n])=>`<button data-snd="${k}" aria-pressed="${k===db.snd}">${n}</button>`).join('')}</div>`;
+function brMin(){const s=breathSteps(db.br.n,db.br.o).reduce((a,x)=>a+x.sec,0);return `${plural(db.br.n,'цикл','цикла','циклов')}, около ${plural(Math.round(s/60),'минуты','минут','минут')}`}
+function breath(keep){
+  const x=BREATH.nadi,y=over.scrollTop;flowId='breath';
+  open(`<div class="pose"><div class="pad"><button class="ghost" data-close>Назад</button><h1 style="font-size:34px;margin:16px 0 8px">Дыхание</h1><h2 style="margin:0 0 8px">${x.n}</h2><p class="soft">${x.about}</p></div>
+  <section class="now" style="margin-top:18px"><p style="margin-top:0">Сколько циклов</p><div class="mins" role="group" aria-label="Сколько циклов">${[5,8,12].map(n=>`<button data-bn="${n}" aria-pressed="${n===db.br.n}">${n}</button>`).join('')}</div>
+  <p>Счёт на вдох и выдох</p><div class="mins" role="group" aria-label="Счёт на вдох и выдох">${[4,6].map(o=>`<button data-bo="${o}" aria-pressed="${o===db.br.o}">${IN} и ${o}</button>`).join('')}</div>
+  <p>${brMin()}</p><button class="main wide" data-bgo>Начать</button></section>
+  <div class="pad"><h2 style="margin-top:0">Как делать</h2><ol class="how">${x.how.map(t=>`<li>${t}</li>`).join('')}</ol><p style="margin-top:14px">${x.tip}</p>
+  <dl><dt>Осторожно</dt><dd>${x.care}</dd></dl></div></div>`);
+  if(keep)over.scrollTop=y}
+function startBreath(){
+  Sound.play(db.snd);Sound.low();wake(true);Sound.warmAll();
+  const steps=breathSteps(db.br.n,db.br.o);
+  P={name:BREATH.nadi.n,steps,i:0,left:steps[0].sec*1000,run:true,last:performance.now(),spent:0,br:true};
+  open(`<div class="play br"><button class="x" data-quit>Закончить</button><p class="cyc"></p>
+  <div class="air"><p class="nos" data-n="l"><i></i>Левая<small></small></p><div class="orb"><i></i><b role="timer"></b></div><p class="nos" data-n="r"><i></i>Правая<small></small></p></div>
+  <div class="talk"><h2 aria-live="polite"></h2><p class="w"></p><p class="cue"></p></div><div class="bar"><i></i></div>
+  <div class="ctl one"><button class="big" data-pause>Пауза</button></div>${sndBar()}</div>`);
+  paint();P.iv=setInterval(tick,100)}
+function paintBreath(){
+  const s=P.steps[P.i],q=x=>over.querySelector(x);
+  q('.cyc').textContent=s.pre?BREATH.nadi.n:`Цикл ${s.c} из ${s.n}`;q('.talk h2').textContent=s.t;q('.w').textContent=s.w;q('.cue').textContent=s.f;
+  over.querySelectorAll('.nos').forEach(n=>{const on=!s.pre&&n.dataset.n===s.s;n.classList.toggle('on',on);n.querySelector('small').textContent=s.pre?'':on?'открыта':'закрыта'});
+  tock()}
+function tockBreath(){
+  const s=P.steps[P.i],k=Math.min(1,1-P.left/(s.sec*1000)),e=(1-Math.cos(Math.PI*k))/2,v=s.pre?0:s.k==='in'?e:1-e;
+  over.querySelector('.orb i').style.transform=`scale(${(.5+.5*v).toFixed(3)})`;
+  over.querySelector('.orb b').textContent=Math.max(1,Math.ceil(P.left/1000));
+  const all=P.steps.reduce((a,x)=>a+x.sec,0),done=P.steps.slice(0,P.i).reduce((a,x)=>a+x.sec,0)+s.sec-P.left/1000;
+  over.querySelector('.bar i').style.width=done/all*100+'%'}
 let back=null;
 function pose(k){const p=POSES[k];
   open(`<article class="pose top"><img style="background-image:url(img/s/${k}.webp)" src="${pic(k)}" alt="${p.n}"><button class="x" data-close>Назад</button><div class="pad"><h1>${p.n}</h1>${avoid(k)?`<p class="warn"><b>Лучше пропустить.</b> Ты бережёшь: ${careTxt(why(k))}.</p>`:''}${p.two?'<p class="soft">Делается на обе стороны</p>':''}<dl><dt>Как делать</dt><dd>${p.how}</dd><dt>Что чувствуешь</dt><dd>${p.feel}</dd><dt>Как облегчить</dt><dd>${p.easy}</dd><dt>Осторожно</dt><dd>${p.care}</dd></dl>${p.pic2?`<figure><img src="${pic(p.pic2)}" alt="${p.n}. ${p.cap}"><figcaption>${p.cap}</figcaption></figure>`:p.other?`<figure><img src="${pic(p.other)}" alt="${p.n}. Другая сторона"><figcaption>Другая сторона</figcaption></figure>`:''}</div></article>`)}
@@ -188,7 +220,7 @@ function start(name,steps){
   open(`<div class="play"><div class="stage"><img alt=""><img alt=""><button class="x" data-quit>Закончить</button></div><div class="bar"><i></i></div>
   <div class="talk"><p class="side"></p><h2></h2><p class="t" role="timer"></p><p class="cue"></p></div>
   <div class="ctl"><button data-step="-1">Назад</button><button class="big" data-pause>Пауза</button><button data-step="1">Дальше</button></div>
-  <div class="snd" role="group" aria-label="Звук">${Object.entries(Sound.NAMES).map(([k,n])=>`<button data-snd="${k}" aria-pressed="${k===db.snd}">${n}</button>`).join('')}</div></div>`);
+  ${sndBar()}</div>`);
   paint();P.iv=setInterval(tick,200)}
 function img(p,flip){
   const id=p+(flip?'~':'');if(P.show===id)return;P.show=id;
@@ -197,12 +229,14 @@ function img(p,flip){
   const go=()=>{if(P&&P.show===id){n.classList.add('on');o.classList.remove('on')}};
   n.decode?n.decode().then(go,go):go()}
 function paint(){
+  if(P.br)return paintBreath();
   const s=P.steps[P.i];P.warn=false;
   over.querySelector('.stage').classList.toggle('breath',s.p==='cc'&&!s.pre);
   over.querySelector('.talk h2').textContent=title(s.p);
   over.querySelector('.cue').textContent=s.p==='cc'?'Двигайся вместе с дыханием, в удобном темпе.':s.cue||POSES[s.p].cue;
   over.querySelector('.talk').scrollTop=0;tock()}
 function tock(){
+  if(P.br)return tockBreath();
   const s=P.steps[P.i],sec=Math.max(0,Math.ceil(P.left/1000)),nx=P.steps[P.i+1],el=s.sec*1000-P.left;
   over.querySelector('.t').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
   let t=s.pre?(s.side===2?'Приготовься: другая сторона':'Приготовься'):s.b?s.label+' · '+s.b:s.side?(s.side===1?'Первая сторона':'Другая сторона'):'';
@@ -219,7 +253,7 @@ function step(k){
   if(k<0&&P.steps[P.i].sec*1000-P.left>4000)k=0;
   let i=Math.max(0,P.i+k);if(i>=P.steps.length)return finish();
   if(k<0)while(i&&P.steps[i].pre)i--;
-  P.i=i;P.left=P.steps[i].sec*1000;if(P.run)P.steps[i].pre?Sound.low():Sound.chime();paint()}
+  P.i=i;P.left=P.steps[i].sec*1000;if(P.run)P.steps[i].pre||P.steps[i].k==='out'?Sound.low():Sound.chime();paint()}
 function pause(on){
   P.run=!on;P.last=performance.now();const b=over.querySelector('[data-pause]');if(b)b.textContent=on?'Продолжить':'Пауза';
   on?Sound.suspend():(Sound.resume(),wake(true))}
@@ -246,6 +280,9 @@ document.addEventListener('click',e=>{
   else if(has('min')){db.min=+d.min;save();render();if(!over.hidden)reflow(1)}
   else if(has('info'))info();
   else if(has('tune'))tune();
+  else if(has('breath'))breath();
+  else if(has('bn')||has('bo')){has('bn')?db.br.n=+d.bn:db.br.o=+d.bo;save();breath(1)}
+  else if(has('bgo'))startBreath();
   else if(has('care')||has('pre'))return;
   else if(has('mix'))mix();
   else if(has('themePick')){const a=db.mix.t,i=a.indexOf(d.themePick);i<0?a.push(d.themePick):a.splice(i,1);uniqNew();mix(1)}
