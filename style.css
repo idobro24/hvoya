@@ -102,6 +102,10 @@ nav button[aria-current]{background:var(--leaf);color:var(--onleaf)}
 .steps button:disabled{opacity:.3}
 label{font-weight:500;display:block;margin-top:16px}
 input[type=text]{width:100%;font-size:16px;padding:13px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);margin-top:6px}
+input[type=search]{-webkit-appearance:none;appearance:none;width:100%;font-size:16px;padding:13px 14px;min-height:50px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);margin-top:16px}
+input::placeholder{color:var(--soft);opacity:1}
+.pad>.chips{margin-top:12px}
+.none{margin:20px 0 12px}
 .sec{display:flex;gap:8px;margin-top:6px}
 .sec button{flex:1;border:1.5px solid var(--line);border-radius:12px}
 .sec button[aria-pressed=true]{background:var(--leaf);color:var(--onleaf);border-color:var(--leaf)}
