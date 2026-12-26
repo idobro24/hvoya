@@ -94,8 +94,8 @@ function play(k){
 return{NAMES,play,warm,warmAll:()=>TUNES.reduce((p,k)=>p.then(()=>warm(k)),Promise.resolve()),stop,init,set onfail(f){onfail=f},
   chime(){if(init())bowl(523.3,.04,3.5,out)},
   low(){if(init())bowl(392,.03,2.6,out)},
-  // Смена пальцев: для мизинца звук выше, для большого пальца ниже. На вдохе тот же звук совсем тихо
-  thumb(k){if(init())SOFT[k](.62,1)},pinky(k){if(init())SOFT[k](1,1)},soft(k){if(init())SOFT[k](.8,.3)},
+  // Смена пальцев: для мизинца звук выше, для большого пальца ниже.
+  thumb(k){if(init())SOFT[k](.62,1)},pinky(k){if(init())SOFT[k](1,1)},
   end(){if(init()){bowl(392,.07,6,out);bowl(523.3,.06,7,out,1.4)}},
   calm(){if(init())SOFT.cup(.75,1.3)},
   suspend(){if(!ac)return;fade(0,.3);clearTimeout(nap);nap=setTimeout(()=>ac.suspend().catch(()=>{}),380)},

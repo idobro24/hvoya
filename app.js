@@ -174,11 +174,11 @@ const FS={drop:'Капля',cup:'Чаша',wood:'Дерево'},brSnd=()=>FS[db.
 // Сначала спокойно ставим пальцы, занятие начинается по кнопке
 function handScreen(){
   open(`<div class="pose"><div class="pad"><button class="ghost" data-breath>Назад</button><h1 style="font-size:34px;margin:16px 0 8px">Сначала пальцы</h1><p class="soft">Подними правую руку к лицу и поставь пальцы так.</p>${fingers(BREATH.nadi)}
-  <p style="margin:16px 0 18px">Перед каждым выдохом пальцы меняются, и ты услышишь мягкий звук: для мизинца выше, для большого пальца ниже. Можно закрыть глаза.</p>
+  <p style="margin:16px 0 18px">Перед каждым выдохом пальцы меняются, и ты услышишь мягкий звук: для мизинца выше, для большого пальца ниже. На вдохе пальцы остаются на месте, и звука нет. Можно закрыть глаза.</p>
   <p>Звук смены пальцев</p><div class="chips" role="group" aria-label="Звук смены пальцев" style="margin:8px 0 22px">${Object.entries(FS).map(([k,n])=>`<button data-fs="${k}" aria-pressed="${k===brSnd()}">${n}</button>`).join('')}</div>
   <button class="main wide" data-bgo>Пальцы на месте, начать</button></div></div>`)}
 function startBreath(){
-  Sound.play(db.snd);Sound.low();wake(true);Sound.warmAll();
+  Sound.play(db.snd);wake(true);Sound.warmAll();
   const steps=breathSteps(db.br.n,db.br.p);
   P={name:BREATH.nadi.n,steps,i:0,left:steps[0].sec*1000,run:true,last:performance.now(),spent:0,br:true};
   open(`<div class="play br"><button class="x" data-quit>Закончить</button>
@@ -301,7 +301,7 @@ function step(k){
   if(k<0&&P.steps[P.i].sec*1000-P.left>4000)k=0;
   let i=Math.max(0,P.i+k);if(i>=P.steps.length)return finish();
   if(k<0)while(i&&P.steps[i].pre)i--;
-  P.i=i;P.left=P.steps[i].sec*1000;if(P.run){const s=P.steps[i];P.br?Sound[s.finger||'soft'](brSnd()):s.pre?Sound.low():Sound.chime()}paint()}
+  P.i=i;P.left=P.steps[i].sec*1000;if(P.run){const s=P.steps[i];P.br?(s.finger||i===1)&&Sound[s.finger||'thumb'](brSnd()):s.pre?Sound.low():Sound.chime()}paint()}
 function pause(on){
   P.run=!on;P.last=performance.now();const b=over.querySelector('[data-pause]');if(b)b.textContent=on?'Продолжить':'Пауза';
   on?Sound.suspend():(Sound.resume(),wake(true))}
