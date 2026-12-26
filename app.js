@@ -90,9 +90,24 @@ function careful(k,yes,go){
   ask('Эта поза для опытных','«'+title(k)+'»: осваивай её с инструктором и только после разогрева. Не делай при травмах, болезнях или беременности без разрешения врача.',[['Вернуться',()=>{}],[yes,()=>{seen.add(k);go()}]])}
 function welcome(){
   if(db.hi)return;
-  const done=()=>{db.hi=1;save()};
+  const done=()=>{db.hi=1;db.news=NEWS.id;save()};
   ask('Добро пожаловать в «Хвою»','Это тихое место для йоги дома. Выбери занятие на 5, 10 или 20 минут, включи лес или музыку и повторяй за картинками. Гонг подскажет, когда сменить позу.<br><br>Двигайся мягко и не терпи боль. При травмах, болезнях или беременности сначала посоветуйся с врачом.',[['Войти в лес',done],['Как пользоваться',()=>{done();info()}]]);
   sheet.firstChild.classList.add('hello');sheet.firstChild.insertAdjacentHTML('afterbegin','<img src="icon-192.png" alt="" width="96" height="96">');sheet.firstChild.tabIndex=-1;sheet.firstChild.focus()}
+// ---- Что нового. Открывается сам один раз после обновления. Для следующего выпуска поменяйте id и список
+const NEWS={id:1,list:[
+ {t:'Дыхание',d:'Нади Шодхана, попеременное дыхание через левую и правую ноздрю. Лист показывает вдох и выдох, а звук подсказывает, когда менять пальцы.',img:'breath-thumb',b:'Попробовать',go:'breath'},
+ {t:'Беречь себя',d:'Отметь поясницу, шею, колени, запястья, давление или беременность. Неподходящие позы заменятся на более мягкие.',img:'child',b:'Отметить',go:'tune'},
+ {t:'Время на смену позы',d:'Перед каждой позой есть пауза, чтобы спокойно в неё войти: 5 или 10 секунд. Её можно выключить.',img:'step'},
+ {t:'Поиск поз',d:'Ищи по названию или выбирай раздел: стоя, сидя, лёжа и другие.',img:'tree',b:'К позам',go:'poses'},
+ {t:'Обновлённые позы',d:'Новые картинки и подсказки в 17 позах. У «Орла», «Голубя», «Четвёрки сидя» и «Полумесяца со скручиванием» теперь своя картинка для каждой стороны.',img:'eagle'},
+ {t:'Приветствие солнцу',d:'Круги идут один за другим без лишней остановки.',img:'arch'}],
+ more:['«Воин III с разворотом» теперь «Полумесяц со скручиванием», «Мостик» теперь «Полумост», а «Колесо» теперь «Мост».','Картинки в списках открываются быстрее.','Звук на паузе и при выходе затихает плавно.','Новые версии включаются сами, когда переходишь по вкладкам.']};
+function news(){
+  db.news=NEWS.id;save();
+  open(`<div class="pose"><div class="pad"><h1 style="font-size:34px;margin:16px 0 4px">Что нового</h1><p class="soft">В «Хвое» прибавилось. Вот главное.</p>
+  <div class="news">${NEWS.list.map(x=>`<section><img ${th(x.img)} alt=""><div><h2>${x.t}</h2><p>${x.d}</p>${x.b?`<button class="ghost" data-newgo="${x.go}">${x.b}</button>`:''}</div></section>`).join('')}</div>
+  <h2>И ещё</h2><ul class="more">${NEWS.more.map(t=>`<li>${t}</li>`).join('')}</ul>
+  <button class="main wide" style="margin-top:22px" data-newgo="">Понятно</button></div></div>`)}
 // Ник в Telegram без @
 const TG='irish_dobr';
 function info(){
@@ -104,7 +119,7 @@ function info(){
   <ul><li><b>Занятия.</b> Выбери готовое или смешанную практику и время: 5, 10 или 20 минут.</li><li><b>Беречь себя.</b> Отметь, что нужно беречь, и выбери паузу на смену позы.</li><li><b>Дыхание.</b> На вдохе прожилки листа наполняются светом, на выдохе зеленеют, а звук подсказывает, когда менять пальцы.</li><li><b>Позы.</b> Найди позу по названию или выбери раздел. Нажми на неё: там написано, как её делать, как облегчить и кому не подойдёт.</li><li><b>Мои.</b> Собери свой комплекс из любых поз.</li><li><b>Дни.</b> Здесь отмечаются твои занятия.</li><li><b>Звук.</b> Меняется внизу экрана во время занятия.</li></ul>
   <h3>Твои записи</h3><p>Хранятся только на этом телефоне и никуда не отправляются. Если удалить приложение, они исчезнут.</p>
   <h3>Береги себя</h3><p>Не терпи боль. При травмах, болезнях или беременности сначала посоветуйся с врачом. Позы для опытных осваивай с инструктором.</p>
-  <button class="ghost" data-ask="0">Закрыть</button><p class="ver">@${TG}. Версия ${VER}</p></div>`;
+  <button class="ghost" data-news>Что нового</button><button class="ghost" data-ask="0">Закрыть</button><p class="ver">@${TG}. Версия ${VER}</p></div>`;
   sheet.hidden=false;document.body.style.overflow='hidden';
   const off=()=>{sheet.hidden=true;document.body.style.overflow=''};
   sheet.onclick=e=>{if(e.target===sheet||e.target.closest('[data-ask]')){off();sheet.onclick=null;view.querySelector('.inf')?.focus({preventScroll:true})}};
@@ -331,6 +346,8 @@ document.addEventListener('click',e=>{
   else if(has('allposes')){clearFind();scrollTo(0,0)}
   else if(has('min')){db.min=+d.min;save();render();if(!over.hidden)reflow(1)}
   else if(has('info'))info();
+  else if(has('news')){sheet.hidden=true;sheet.onclick=null;news()}
+  else if(has('newgo')){const g=d.newgo;close();if(g==='poses')tab='poses';render(true);if(g==='breath')breath();if(g==='tune')tune()}
   else if(has('tune'))tune();
   else if(has('breath'))breath();
   else if(has('bn')||has('bo')){has('bn')?db.br.n=+d.bn:db.br.p=+d.bo;save();breath(1)}
@@ -389,7 +406,7 @@ try{const t=sessionStorage.getItem('hvoya.tab');if(t in screens)tab=t;sessionSto
 // Для установленной версии ждём, пока телефон скачает новые картинки
 if(navigator.serviceWorker?.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>{fresh.ready='sw'+Date.now();fresh.soon()});
 render();
-welcome();
+if(db.hi&&db.news!==NEWS.id)news();else welcome();
 Sound.warm(db.snd);
 // Миниатюры загружаются заранее, чтобы список открывался сразу
 const warm=[];addEventListener('load',()=>setTimeout(()=>{for(const k in POSES){const i=new Image();i.src=`img/s/${k}.webp`;warm.push(i)}},600));

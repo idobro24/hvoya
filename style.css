@@ -215,3 +215,8 @@ main{position:relative}
 .howto[open] summary::after{transform:translateY(2px) rotate(225deg)}
 .howto summary:focus-visible{outline:3px solid var(--wood);outline-offset:2px;border-radius:12px}
 .howto>div{padding:0 18px 18px}.howto .hand li{background:#0f1a1266}
+.news{display:grid;gap:12px;margin-top:18px}
+.news section{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;background:var(--card);border-radius:16px;padding:12px}
+.news img{width:92px;height:92px;border-radius:12px;object-fit:cover;background:#fbe7d3}
+.news h2{margin:2px 0 4px;font-size:22px}.news p{line-height:1.4;font-size:15px}.news button{margin-top:10px}
+.more{margin:12px 0 0;padding-left:20px;display:grid;gap:8px}.more li::marker{color:var(--leaf)}
