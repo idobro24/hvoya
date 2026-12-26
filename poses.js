@@ -159,7 +159,7 @@ const MOON = [
 ['bend','Выдох','На вдохе через центр, на выдохе в другую сторону.'],
 ['palms','Вдох','Вернись в центр, руки вверх. Круг завершён.']];
 const SETS = {
-sun:{n:'Приветствие солнцу',d:'12 поз по кругу, вместе с дыханием',img:'arch',rounds:{5:2,10:4,20:6},pace:{5:11,10:11,20:14},flow:SUN,
+sun:{n:'Приветствие солнцу',d:'12 поз по кругу, вместе с дыханием',img:'arch',rounds:{5:2,10:4,20:6},pace:{5:12,10:12,20:15},flow:SUN,
  about:'Один круг: 12 поз. В первом круге назад шагает левая нога, в следующем правая, поэтому кругов всегда чётное число.',
  care:'Не подходит при глаукоме, высоком давлении и беременности. При грыже диска или боли в спине, запястьях и коленях сначала посоветуйся с врачом.'},
 moon:{n:'Приветствие луне',d:'Плавный вечерний круг, в обе стороны',img:'mala',rounds:{5:1,10:2,20:4},pace:{5:14,10:15,20:15},flow:MOON,
@@ -325,11 +325,14 @@ const needs=p=>NEED.filter(([,s])=>s.split(' ').some(x=>p.includes(x))).map(x=>x
 function sunSteps(min){
   const n=SETS.sun.rounds[min],sec=SETS.sun.pace[min],st=[];
   for(let r=0;r<n;r++)SUN.forEach(([p,b,cue],i)=>{
+    // Конец круга и есть начало следующего, поэтому ладони у груди только один раз
+    if(r&&!i)return;
+    if(i===11&&r<n-1)cue='Ладони к груди, и сразу новый круг.';
     const odd=r%2===0,leg=odd?'левой':'правой',x={p,sec,b,cue,label:`Круг ${r+1} из ${n}, поза ${i+1}`};
     if(cue==='back'){x.pic=odd?'step':'step2';x.cue=`Шагни ${leg} ногой назад, колено на коврик.`}
     if(cue==='front'){x.pic=odd?'step2':'step';x.cue=`Шагни ${leg} ногой вперёд, между ладоней.`}
     st.push(x)});
-  return rest(st,min===5?'mountain':'sava',min*60-n*12*sec)}
+  return rest(st,min===5?'mountain':'sava',min*60-st.length*sec)}
 // Последняя поза круга совпадает с первой следующего, поэтому звучит один раз
 function moonSteps(min){
   const n=SETS.moon.rounds[min],sec=SETS.moon.pace[min],st=[];
