@@ -40,7 +40,7 @@ function filter(){
   posesEl.querySelectorAll('[data-pose] small').forEach(x=>x.hidden=!avoid(x.closest('button').dataset.pose));
   posesEl.querySelectorAll('[data-grp]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.grp===grp))}
 function clearFind(){find=grp='';if(posesEl){posesEl.querySelector('#find').value='';filter()}}
-const tuneBtn=()=>`<button class="tune" data-tune><b>Настроить занятие</b><small>${db.care.length?'Беречь: '+careTxt(db.care)+'. ':''}${db.pre?`Пауза на смену позы ${db.pre} сек`:'Без паузы на смену позы'}</small></button>`;
+const tuneBtn=()=>`<button class="tune" data-tune><b>Беречь себя</b><small>${db.care.length?careTxt(db.care)[0].toUpperCase()+careTxt(db.care).slice(1)+'. ':'Отметь, что болит. '}${db.pre?`Пауза на смену позы ${db.pre} сек`:'Без паузы на смену позы'}</small></button>`;
 const screens={
 home(){
   let c=nowSet();if(!fitsMe(c,db.min))c=['pm','night','back','lie','am','stand','seat'].find(k=>fitsMe(k,db.min))||c;
@@ -101,7 +101,7 @@ function info(){
   <h3>Связь</h3><p>Есть идея или что-то не работает? Напиши мне.</p>
   <a class="main tg" href="https://t.me/${TG}" target="_blank" rel="noopener">Написать в Telegram</a>
   <h3>Как пользоваться</h3>
-  <ul><li><b>Занятия.</b> Выбери готовое или смешанную практику и время: 5, 10 или 20 минут.</li><li><b>Настроить занятие.</b> Отметь, что нужно беречь, и выбери паузу на смену позы.</li><li><b>Дыхание.</b> На вдохе прожилки листа наполняются светом, на выдохе зеленеют, а звук подсказывает, когда менять пальцы.</li><li><b>Позы.</b> Найди позу по названию или выбери раздел. Нажми на неё: там написано, как её делать, как облегчить и кому не подойдёт.</li><li><b>Мои.</b> Собери свой комплекс из любых поз.</li><li><b>Дни.</b> Здесь отмечаются твои занятия.</li><li><b>Звук.</b> Меняется внизу экрана во время занятия.</li></ul>
+  <ul><li><b>Занятия.</b> Выбери готовое или смешанную практику и время: 5, 10 или 20 минут.</li><li><b>Беречь себя.</b> Отметь, что нужно беречь, и выбери паузу на смену позы.</li><li><b>Дыхание.</b> На вдохе прожилки листа наполняются светом, на выдохе зеленеют, а звук подсказывает, когда менять пальцы.</li><li><b>Позы.</b> Найди позу по названию или выбери раздел. Нажми на неё: там написано, как её делать, как облегчить и кому не подойдёт.</li><li><b>Мои.</b> Собери свой комплекс из любых поз.</li><li><b>Дни.</b> Здесь отмечаются твои занятия.</li><li><b>Звук.</b> Меняется внизу экрана во время занятия.</li></ul>
   <h3>Твои записи</h3><p>Хранятся только на этом телефоне и никуда не отправляются. Если удалить приложение, они исчезнут.</p>
   <h3>Береги себя</h3><p>Не терпи боль. При травмах, болезнях или беременности сначала посоветуйся с врачом. Позы для опытных осваивай с инструктором.</p>
   <button class="ghost" data-ask="0">Закрыть</button><p class="ver">@${TG}. Версия ${VER}</p></div>`;
@@ -112,8 +112,8 @@ function info(){
 // ---- Настройка занятия: что беречь и сколько времени на смену позы
 function tune(){
   const draw=()=>{const y=sheet.firstChild?.scrollTop||0;
-    sheet.innerHTML=`<div role="dialog" aria-modal="true" aria-label="Настроить занятие" class="about"><h2>Настроить занятие</h2>
-    <h3>Беречь себя</h3><p>Отметь, что сейчас болит или требует осторожности. Неподходящие позы заменятся на более мягкие.</p>
+    sheet.innerHTML=`<div role="dialog" aria-modal="true" aria-label="Беречь себя" class="about"><h2>Беречь себя</h2>
+    <p>Отметь, что сейчас болит или требует осторожности. Неподходящие позы заменятся на более мягкие.</p>
     <div class="chips" role="group" aria-label="Беречь себя">${Object.entries(CARES).map(([k,n])=>`<button data-care="${k}" aria-pressed="${db.care.includes(k)}">${n}</button>`).join('')}</div>
     <p class="soft">${db.care.includes('preg')?'При беременности занимайся только с разрешения врача. ':''}Это помощь в выборе поз, а не совет врача. При травме, острой боли или болезни сначала посоветуйся с ним. Отметки хранятся только на этом телефоне.</p>
     <h3>Время на смену позы</h3><p>Пауза перед каждой позой, чтобы спокойно в неё войти. Приветствия солнцу и луне идут по дыханию, там пауза только в начале и перед отдыхом.</p>
@@ -132,7 +132,7 @@ function startMy(m){
   ask('Есть позы, которые лучше пропустить',`Ты бережёшь: ${careTxt(db.care)}. В комплексе есть: ${bad.map(title).join(', ')}.`,[...b,['Оставить все',()=>start(m.n,mySteps(m))],['Отмена',()=>{}]])}
 function go(id){
   if(fitsMe(id,db.min))return start(SETS[id].n,buildSteps(id,db.min));
-  ask('Сейчас не подходит',`Ты бережёшь: ${careTxt(db.care)}. Для занятия «${SETS[id].n}» осталось слишком мало поз. Выбери другое или измени отметки.`,[['Выбрать другое',()=>{}],['Настроить занятие',tune]])}
+  ask('Сейчас не подходит',`Ты бережёшь: ${careTxt(db.care)}. Для занятия «${SETS[id].n}» осталось слишком мало поз. Выбери другое или измени отметки.`,[['Выбрать другое',()=>{}],['Беречь себя',tune]])}
 let flowId='';
 function flow(id,keep){const s=SETS[id],y=over.scrollTop,n=s.rounds[db.min];flowId=id;
   open(`<div class="pose"><div class="pad"><button class="ghost" data-close>Назад</button><h1 style="font-size:34px;margin:16px 0 8px">${s.n}</h1><p class="soft">${s.about} Вдох и выдох подсказывают, как входить в позу. Дальше дыши ровно, дыхание не задерживай.</p></div>
