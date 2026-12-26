@@ -3,6 +3,9 @@ const VER=+(/v=(\d+)/.exec(document.currentScript.src)||[])[1]||0;
 const $=s=>document.querySelector(s),view=$('#view'),over=$('#over'),sheet=$('#sheet');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pic=p=>`img/${p==='cc'?'cow':p}.jpg`;
+// Лёгкая миниатюра для списков. Если её нет, берётся большая картинка
+const th=p=>`src="img/s/${p==='cc'?'cow':p}.webp" data-full="${pic(p)}"`;
+document.addEventListener('error',e=>{const f=e.target.dataset?.full;if(f){delete e.target.dataset.full;e.target.src=f}},true);
 const title=p=>p==='cc'?'Корова и кошка':POSES[p].n;
 const plural=(n,a,b,c)=>{const x=n%100,y=n%10;return n+' '+(x>10&&x<15?c:y===1?a:y>1&&y<5?b:c)};
 const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -23,28 +26,34 @@ function nowSet(){const h=new Date().getHours();return h>=5&&h<11?'am':h>=11&&h<
 // Поиск поз: по названию и разделу, «ё» и «е» равны, «Воин 3» находит «Воин III»
 const norm=s=>s.toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]+/g,' ').replace(/(^| )([123])(?= |$)/g,(_,a,n)=>a+'i'.repeat(n)).trim();
 const groups=()=>[...new Set(Object.values(POSES).map(p=>p.g))].sort((a,b)=>(a==='Для опытных')-(b==='Для опытных'));
-function found(){
+const found=()=>`<p class="soft none" role="status"></p><button class="ghost" data-allposes hidden>Показать все позы</button>`+groups().map(g=>`<section data-of="${g}"><h2>${g}</h2>${g==='Для опытных'?'<p class="soft">Только после разогрева, а осваивать лучше с инструктором. В готовые занятия эти позы не входят.</p>':''}<div class="grid">${Object.keys(POSES).filter(k=>POSES[k].g===g).map(k=>`<button data-pose="${k}"><img ${th(k)} alt=""><span>${POSES[k].n}</span></button>`).join('')}</div></section>`).join('');
+// Список рисуется один раз, поиск только прячет лишнее, поэтому картинки не моргают
+let posesEl=null;
+function filter(){
   const w=norm(find).split(' ').filter(Boolean),hit=k=>{const t=' '+norm(POSES[k].n+' '+POSES[k].g);return w.every(x=>/^i+$/.test(x)?(t+' ').includes(' '+x+' '):t.includes(x))};
-  const list=groups().filter(g=>!grp||g===grp).map(g=>[g,Object.keys(POSES).filter(k=>POSES[k].g===g&&hit(k))]).filter(([,a])=>a.length),n=list.reduce((s,[,a])=>s+a.length,0);
-  if(!n)return `<p class="soft none" role="status">Ничего не нашлось${grp?` в разделе «${grp}»`:''}. Попробуй написать короче.</p><button class="ghost" data-allposes>Показать все позы</button>`;
-  return (w.length?`<p class="soft none" role="status">${plural(n,'поза','позы','поз')}</p>`:'')+list.map(([g,a])=>`<h2>${g}</h2>${g==='Для опытных'?'<p class="soft">Только после разогрева, а осваивать лучше с инструктором. В готовые занятия эти позы не входят.</p>':''}<div class="grid">${a.map(k=>`<button data-pose="${k}"><img src="${pic(k)}" alt="" loading="lazy"><span>${POSES[k].n}</span></button>`).join('')}</div>`).join('')}
+  let n=0;
+  posesEl.querySelectorAll('[data-of]').forEach(s=>{let c=0;if(!grp||s.dataset.of===grp)s.querySelectorAll('[data-pose]').forEach(b=>{if(!(b.hidden=!hit(b.dataset.pose)))c++});s.hidden=!c;n+=c});
+  const p=posesEl.querySelector('.none');p.hidden=!w.length;p.textContent=n?plural(n,'поза','позы','поз'):`Ничего не нашлось${grp?` в разделе «${grp}»`:''}. Попробуй написать короче.`;
+  posesEl.querySelector('[data-allposes]').hidden=!!n;
+  posesEl.querySelectorAll('[data-grp]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.grp===grp))}
+function clearFind(){find=grp='';if(posesEl){posesEl.querySelector('#find').value='';filter()}}
 const screens={
 home(){
   const c=nowSet(),s=SETS[c];
   return `<div class="hero"><h1>Хвоя<small>озоновый лес</small></h1></div>
-  <section class="now"><div class="pick"><img src="${pic(s.img)}" alt="${esc(title(s.img))}"><div><h2>${s.n}</h2><p>${s.d}</p></div></div>
+  <section class="now"><div class="pick"><img ${th(s.img)} alt="${esc(title(s.img))}"><div><h2>${s.n}</h2><p>${s.d}</p></div></div>
   <div class="mins" role="group" aria-label="Длительность">${[5,10,20].map(m=>`<button data-min="${m}" aria-pressed="${m===db.min}">${m} мин</button>`).join('')}</div>
   <button class="main wide" data-go="${c}">Начать</button></section>
-  <div class="pad"><h2 style="margin-top:0">Другие занятия</h2><div class="list"><button class="row" data-mix><img src="img/dog.jpg" alt=""><span><h3>Смешанная практика</h3><small>Выбери темы, а «Хвоя» соберёт из них занятие с плавными переходами</small></span></button>${Object.entries(SETS).filter(([k])=>k!==c).sort(([a],[b])=>c==='pm'||c==='night'?(b==='moon')-(a==='moon'):0).map(([k,x])=>`<button class="row" data-go="${k}"><img src="${pic(x.img)}" alt=""><span><h3>${x.n}</h3><small>${x.d}</small><small>${db.min} мин</small></span></button>`).join('')}</div>
+  <div class="pad"><h2 style="margin-top:0">Другие занятия</h2><div class="list"><button class="row" data-mix><img ${th('dog')} alt=""><span><h3>Смешанная практика</h3><small>Выбери темы, а «Хвоя» соберёт из них занятие с плавными переходами</small></span></button>${Object.entries(SETS).filter(([k])=>k!==c).sort(([a],[b])=>c==='pm'||c==='night'?(b==='moon')-(a==='moon'):0).map(([k,x])=>`<button class="row" data-go="${k}"><img ${th(x.img)} alt=""><span><h3>${x.n}</h3><small>${x.d}</small><small>${db.min} мин</small></span></button>`).join('')}</div>
   <p class="soft" style="margin-top:20px">Двигайся мягко и не терпи боль: если больно, выйди из позы. При травмах, болезнях или беременности сначала посоветуйся с врачом.</p></div>`},
 poses(){
   return `<div class="pad"><h1>Позы</h1><p class="soft">Нажми на позу, чтобы узнать, как её делать и как облегчить.</p>
-  <input type="search" id="find" placeholder="Найти позу или раздел" aria-label="Найти позу или раздел" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" value="${esc(find)}">
-  <div class="chips" role="group" aria-label="Разделы поз">${['',...groups()].map(g=>`<button data-grp="${g}" aria-pressed="${g===grp}">${g||'Все'}</button>`).join('')}</div>
+  <input type="search" id="find" placeholder="Найти позу или раздел" aria-label="Найти позу или раздел" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+  <div class="chips" role="group" aria-label="Разделы поз">${['',...groups()].map(g=>`<button data-grp="${g}" aria-pressed="false">${g||'Все'}</button>`).join('')}</div>
   <div id="found">${found()}</div></div>`},
 mine(){
   return `<div class="pad"><h1>Мои комплексы</h1><p class="soft">${db.my.length?'Собрано тобой.':'Собери занятие из любимых поз: сколько угодно, в любом порядке.'}</p>
-  <div class="list">${db.my.map((m,i)=>`<div class="set"><h3>${esc(m.n)}</h3><p class="soft">${plural(m.p.length,'поза','позы','поз')}, ${fmtMin(mySteps(m))}</p><div class="strip">${m.p.map(p=>`<img src="${pic(p)}" alt="${title(p)}">`).join('')}</div><div class="acts" style="margin-top:0"><button class="main" data-my="${i}">Начать</button><button class="ghost" data-edit="${i}">Изменить</button></div></div>`).join('')}</div>
+  <div class="list">${db.my.map((m,i)=>`<div class="set"><h3>${esc(m.n)}</h3><p class="soft">${plural(m.p.length,'поза','позы','поз')}, ${fmtMin(mySteps(m))}</p><div class="strip">${m.p.map(p=>`<img ${th(p)} alt="${title(p)}">`).join('')}</div><div class="acts" style="margin-top:0"><button class="main" data-my="${i}">Начать</button><button class="ghost" data-edit="${i}">Изменить</button></div></div>`).join('')}</div>
   <button class="${db.my.length?'ghost':'main'} wide" style="margin-top:18px" data-new>${db.draft&&db.draft.i==null&&db.draft.p.length?'Продолжить сборку':'Собрать комплекс'}</button></div>`},
 days(){
   const y=month.getFullYear(),m=month.getMonth(),n=new Date(y,m+1,0).getDate(),off=(new Date(y,m,1).getDay()+6)%7;
@@ -60,7 +69,8 @@ days(){
 };
 function render(top){
   document.body.dataset.tab=tab;
-  view.innerHTML='<button class="inf" data-info aria-label="О приложении и связь">i</button>'+screens[tab]();
+  view.innerHTML='<button class="inf" data-info aria-label="О приложении и связь">i</button>'+(tab==='poses'&&posesEl?'':screens[tab]());
+  if(tab==='poses'){if(posesEl)view.append(posesEl);else{posesEl=view.lastElementChild;filter()}}
   document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   if(top)scrollTo(0,0)}
 function open(html){over.innerHTML=html;over.hidden=false;over.scrollTop=0;document.body.style.overflow='hidden';document.body.classList.add('deep')}
@@ -99,7 +109,7 @@ function flow(id,keep){const s=SETS[id],y=over.scrollTop,n=s.rounds[db.min];flow
   open(`<div class="pose"><div class="pad"><button class="ghost" data-close>Назад</button><h1 style="font-size:34px;margin:16px 0 8px">${s.n}</h1><p class="soft">${s.about} Вдох и выдох подсказывают, как входить в позу. Дальше дыши ровно, дыхание не задерживай.</p></div>
   <section class="now" style="margin-top:18px"><div class="mins" role="group" aria-label="Длительность">${[5,10,20].map(m=>`<button data-min="${m}" aria-pressed="${m===db.min}">${m} мин</button>`).join('')}</div>
   <p>${plural(n,'круг','круга','кругов')} по ${s.pace[db.min]} секунд на позу, в конце отдых</p><button class="main wide" data-flow="${id}">Начать</button></section>
-  <div class="pad"><h2 style="margin-top:0">Порядок поз</h2><ol class="sun">${s.flow.map(([p,b,,im],i)=>`<li><button data-pose="${p}"><img src="${pic(im||(id==='sun'&&i===8?'step2':p))}" alt="" loading="lazy"><span><b>${i+1}. ${POSES[p].n}</b><small>${b}</small></span></button></li>`).join('')}</ol>
+  <div class="pad"><h2 style="margin-top:0">Порядок поз</h2><ol class="sun">${s.flow.map(([p,b,,im],i)=>`<li><button data-pose="${p}"><img ${th(im||(id==='sun'&&i===8?'step2':p))} alt=""><span><b>${i+1}. ${POSES[p].n}</b><small>${b}</small></span></button></li>`).join('')}</ol>
   <p class="soft" style="margin-top:20px">Не успеваешь за темпом, нажми «Пауза». ${s.care}</p></div></div>`);
   if(keep)over.scrollTop=y}
 // ---- смешанная практика
@@ -113,14 +123,14 @@ function mix(keep){
   <section class="now" style="margin-top:18px"><div class="mins" role="group" aria-label="Длительность">${[5,10,20].map(m=>`<button data-min="${m}" aria-pressed="${m===db.min}">${m} мин</button>`).join('')}</div>
   <p>${!x.t.length?'Выбери хотя бы одну тему.':(db.min===5&&x.t.length>3?'Для 5 минут тем многовато, позы будут короткими. ':'')+(need.length?'Пригодится: '+need.join(', ')+'.':'Ничего, кроме коврика, не нужно.')}</p>
   <button class="main wide" data-mix-go ${x.t.length?'':'disabled'}>Начать</button></section>
-  ${rows.length?`<div class="pad"><h2 style="margin-top:0">Что получилось</h2><ol class="plan">${rows.map(s=>`<li class="${s.tr?'tr':''}"><button data-pose="${s.p==='cc'?'cow':s.p}"><img src="${pic(s.p)}" alt=""><span><b>${title(s.p)}</b><small>${s.tr?'переход':s.side?`по ${s.sec} сек на сторону`:s.sec+' сек'}</small></span></button></li>`).join('')}</ol>
+  ${rows.length?`<div class="pad"><h2 style="margin-top:0">Что получилось</h2><ol class="plan">${rows.map(s=>`<li class="${s.tr?'tr':''}"><button data-pose="${s.p==='cc'?'cow':s.p}"><img ${th(s.p)} alt=""><span><b>${title(s.p)}</b><small>${s.tr?'переход':s.side?`по ${s.sec} сек на сторону`:s.sec+' сек'}</small></span></button></li>`).join('')}</ol>
   <div class="acts"><button class="ghost" data-mix-new style="flex:1">Другой вариант</button><button class="ghost" data-mix-save style="flex:1">Сохранить в «Мои»</button></div>
   <p class="soft" style="margin-top:20px">Двигайся мягко и не терпи боль. Если поза не подходит, нажми на неё и прочитай, как облегчить, или во время занятия нажми «Дальше».</p></div>`:''}</div>`);
   if(keep)over.scrollTop=y}
 const reflow=k=>flowId==='mix'?mix(k):flow(flowId,k);
 let back=null;
 function pose(k){const p=POSES[k];
-  open(`<article class="pose top"><img src="${pic(k)}" alt="${p.n}"><button class="x" data-close>Назад</button><div class="pad"><h1>${p.n}</h1>${p.two?'<p class="soft">Делается на обе стороны</p>':''}<dl><dt>Как делать</dt><dd>${p.how}</dd><dt>Что чувствуешь</dt><dd>${p.feel}</dd><dt>Как облегчить</dt><dd>${p.easy}</dd><dt>Осторожно</dt><dd>${p.care}</dd></dl>${p.pic2?`<figure><img src="${pic(p.pic2)}" alt="${p.n}. ${p.cap}"><figcaption>${p.cap}</figcaption></figure>`:p.other?`<figure><img src="${pic(p.other)}" alt="${p.n}. Другая сторона"><figcaption>Другая сторона</figcaption></figure>`:''}</div></article>`)}
+  open(`<article class="pose top"><img style="background-image:url(img/s/${k}.webp)" src="${pic(k)}" alt="${p.n}"><button class="x" data-close>Назад</button><div class="pad"><h1>${p.n}</h1>${p.two?'<p class="soft">Делается на обе стороны</p>':''}<dl><dt>Как делать</dt><dd>${p.how}</dd><dt>Что чувствуешь</dt><dd>${p.feel}</dd><dt>Как облегчить</dt><dd>${p.easy}</dd><dt>Осторожно</dt><dd>${p.care}</dd></dl>${p.pic2?`<figure><img src="${pic(p.pic2)}" alt="${p.n}. ${p.cap}"><figcaption>${p.cap}</figcaption></figure>`:p.other?`<figure><img src="${pic(p.other)}" alt="${p.n}. Другая сторона"><figcaption>Другая сторона</figcaption></figure>`:''}</div></article>`)}
 
 // ---- свой комплекс
 const mySteps=m=>{const st=m.p.flatMap(p=>POSES[p]?.two?[{p,side:1,sec:m.s},{p,side:2,sec:m.s}]:[{p,sec:p==='cc'||p==='sava'&&m.link?m.s*2:m.s}]);return m.link?link(st):st};
@@ -132,9 +142,9 @@ function builder(keep){
   <label>Время на позу</label><div class="sec">${[30,45,60,90].map(s=>`<button data-sec="${s}" aria-pressed="${s===d.s}">${s} сек</button>`).join('')}</div>
   <label>Переходы</label><div class="sec"><button data-link="1" aria-pressed="${!!d.link}">Добавлять</button><button data-link="" aria-pressed="${!d.link}">Без них</button></div><p class="soft" style="font-size:14px;margin-top:6px">Наклон, собака, поза ребёнка или сидя по 12 секунд, чтобы плавно перейти с ног на пол и обратно.</p>
   <h2>${d.p.length?`Порядок, ${fmtMin(mySteps(d))}`:'Выбери позы ниже'}</h2>
-  <ol class="steps">${d.p.map((p,i)=>`<li><img src="${pic(p)}" alt=""><b>${title(p)}</b><button data-mv="${i},-1" aria-label="Выше" ${i?'':'disabled'}>↑</button><button data-mv="${i},1" aria-label="Ниже" ${i<d.p.length-1?'':'disabled'}>↓</button><button data-rm="${i}" aria-label="Убрать">×</button></li>`).join('')}</ol>
+  <ol class="steps">${d.p.map((p,i)=>`<li><img ${th(p)} alt=""><b>${title(p)}</b><button data-mv="${i},-1" aria-label="Выше" ${i?'':'disabled'}>↑</button><button data-mv="${i},1" aria-label="Ниже" ${i<d.p.length-1?'':'disabled'}>↓</button><button data-rm="${i}" aria-label="Убрать">×</button></li>`).join('')}</ol>
   <div class="acts"><button class="main" data-saveset ${d.p.length?'':'disabled'}>Сохранить</button>${d.i==null?'':'<button class="ghost" data-delset>Удалить</button>'}</div>
-  <h2>Добавить позу</h2><div class="grid">${['cc',...Object.keys(POSES).filter(k=>k!=='cow'&&k!=='cat').sort((a,b)=>(POSES[a].g==='Для опытных')-(POSES[b].g==='Для опытных'))].map(k=>`<button data-add="${k}"><img src="${pic(k)}" alt="" loading="lazy"><span>${title(k)}${POSES[k]?.g==='Для опытных'?'<small>для опытных</small>':''}</span></button>`).join('')}</div></div></div>`);
+  <h2>Добавить позу</h2><div class="grid">${['cc',...Object.keys(POSES).filter(k=>k!=='cow'&&k!=='cat').sort((a,b)=>(POSES[a].g==='Для опытных')-(POSES[b].g==='Для опытных'))].map(k=>`<button data-add="${k}"><img ${th(k)} alt=""><span>${title(k)}${POSES[k]?.g==='Для опытных'?'<small>для опытных</small>':''}</span></button>`).join('')}</div></div></div>`);
   if(keep)over.scrollTop=y}
 
 // ---- занятие
@@ -199,9 +209,9 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&P&&P.run&&
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.dataset.ask)return;const d=b.dataset,has=k=>k in d;
-  if(has('tab')){tab=d.tab;find=grp='';if(!fresh.go()){render(true);fresh.check()}}
-  else if(has('grp')){grp=d.grp;view.querySelectorAll('[data-grp]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#found').innerHTML=found()}
-  else if(has('allposes')){find=grp='';render(true)}
+  if(has('tab')){tab=d.tab;clearFind();if(!fresh.go()){render(true);fresh.check()}}
+  else if(has('grp')){grp=d.grp;filter()}
+  else if(has('allposes')){clearFind();scrollTo(0,0)}
   else if(has('min')){db.min=+d.min;save();render();if(!over.hidden)reflow(1)}
   else if(has('info'))info();
   else if(has('mix'))mix();
@@ -232,7 +242,7 @@ document.addEventListener('click',e=>{
   else if(has('step'))step(+d.step);
   else if(has('snd')){db.snd=d.snd;save();over.querySelectorAll('[data-snd]').forEach(x=>x.setAttribute('aria-pressed',x===b));Sound.play(d.snd);if(!P.run)Sound.suspend()}
 });
-document.addEventListener('input',e=>{if(e.target.id==='setname'){db.draft.n=e.target.value;save()}else if(e.target.id==='find'){find=e.target.value;$('#found').innerHTML=found()}});
+document.addEventListener('input',e=>{if(e.target.id==='setname'){db.draft.n=e.target.value;save()}else if(e.target.id==='find'){find=e.target.value;filter()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='find')e.target.blur()});
 // Новая версия включается при переходе по вкладкам. Во время занятия и с открытой позой приложение не перезагружается
 const fresh={ready:0,busy:false,last:0,tap:0,
@@ -256,6 +266,8 @@ if(navigator.serviceWorker?.controller)navigator.serviceWorker.addEventListener(
 render();
 welcome();
 Sound.warm(db.snd);
+// Миниатюры загружаются заранее, чтобы список открывался сразу
+const warm=[];addEventListener('load',()=>setTimeout(()=>{for(const k in POSES){const i=new Image();i.src=`img/s/${k}.webp`;warm.push(i)}},600));
 // Работа без интернета, только на сайте
 if('serviceWorker' in navigator&&/github\.io$|^localhost$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
