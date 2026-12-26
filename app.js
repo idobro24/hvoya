@@ -170,10 +170,12 @@ function breath(keep){
   <dl><dt>Осторожно</dt><dd>${x.care}</dd></dl></div></div>`);
   if(keep)over.scrollTop=y}
 const fingers=x=>`<img class="mudra" src="img/mudra.webp" alt="Правая ладонь: указательный и средний пальцы вместе, безымянный согнут, большой и мизинец свободны"><ul class="hand">${x.hand.map(([n,t,s])=>`<li${s?' class="act"':''}><span><b>${n}</b>${t}</span>${s?`<button class="ghost" data-finger="${s}" aria-label="Послушать звук: ${n.toLowerCase()}">Звук</button>`:''}</li>`).join('')}</ul>`;
+const FS={drop:'Капля',cup:'Чаша',wood:'Дерево'},brSnd=()=>FS[db.br.s]?db.br.s:'drop';
 // Сначала спокойно ставим пальцы, занятие начинается по кнопке
 function handScreen(){
   open(`<div class="pose"><div class="pad"><button class="ghost" data-breath>Назад</button><h1 style="font-size:34px;margin:16px 0 8px">Сначала пальцы</h1><p class="soft">Подними правую руку к лицу и поставь пальцы так.</p>${fingers(BREATH.nadi)}
-  <p style="margin:16px 0 18px">Перед каждым выдохом пальцы меняются, и ты услышишь звук: две ноты вверх для мизинца, две ноты вниз для большого пальца. Можно закрыть глаза.</p>
+  <p style="margin:16px 0 18px">Перед каждым выдохом пальцы меняются, и ты услышишь мягкий звук: для мизинца выше, для большого пальца ниже. Можно закрыть глаза.</p>
+  <p>Звук смены пальцев</p><div class="chips" role="group" aria-label="Звук смены пальцев" style="margin:8px 0 22px">${Object.entries(FS).map(([k,n])=>`<button data-fs="${k}" aria-pressed="${k===brSnd()}">${n}</button>`).join('')}</div>
   <button class="main wide" data-bgo>Пальцы на месте, начать</button></div></div>`)}
 function startBreath(){
   Sound.play(db.snd);Sound.low();wake(true);Sound.warmAll();
@@ -259,7 +261,7 @@ function step(k){
   if(k<0&&P.steps[P.i].sec*1000-P.left>4000)k=0;
   let i=Math.max(0,P.i+k);if(i>=P.steps.length)return finish();
   if(k<0)while(i&&P.steps[i].pre)i--;
-  P.i=i;P.left=P.steps[i].sec*1000;if(P.run){const s=P.steps[i];P.br?Sound[s.finger||'soft']():s.pre?Sound.low():Sound.chime()}paint()}
+  P.i=i;P.left=P.steps[i].sec*1000;if(P.run){const s=P.steps[i];P.br?Sound[s.finger||'soft'](brSnd()):s.pre?Sound.low():Sound.chime()}paint()}
 function pause(on){
   P.run=!on;P.last=performance.now();const b=over.querySelector('[data-pause]');if(b)b.textContent=on?'Продолжить':'Пауза';
   on?Sound.suspend():(Sound.resume(),wake(true))}
@@ -289,7 +291,8 @@ document.addEventListener('click',e=>{
   else if(has('breath'))breath();
   else if(has('bn')||has('bo')){has('bn')?db.br.n=+d.bn:db.br.o=+d.bo;save();breath(1)}
   else if(has('bhand'))handScreen();
-  else if(has('finger'))Sound[d.finger]();
+  else if(has('finger'))Sound[d.finger](brSnd());
+  else if(has('fs')){db.br.s=d.fs;save();b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));Sound.pinky(d.fs);clearTimeout(b.parentNode.t);b.parentNode.t=setTimeout(()=>Sound.thumb(d.fs),1300)}
   else if(has('bgo'))startBreath();
   else if(has('care')||has('pre'))return;
   else if(has('mix'))mix();

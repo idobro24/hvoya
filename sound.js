@@ -39,6 +39,24 @@ function bird(to){
     o.frequency.setValueAtTime(b,s);o.frequency.exponentialRampToValueAtTime(b*(1.12+Math.random()*.25),s+.06);o.frequency.exponentialRampToValueAtTime(b*.95,s+.12);
     g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.022,s+.03);g.gain.linearRampToValueAtTime(0,s+.13);
     o.connect(g).connect(to);o.start(s);o.stop(s+.15)}}
+// Мягкие звуки для дыхания: плавное начало, без металла, с лёгким эхом. Высота каждый раз чуть другая, чтобы не звучало как сигнал
+let room;
+function air(){
+  if(!room){
+    const n=ac.sampleRate*1.8|0,b=ac.createBuffer(2,n,ac.sampleRate),c=ac.createConvolver(),w=ac.createGain();
+    for(let h=0;h<2;h++){const d=b.getChannelData(h);let l=0;for(let i=0;i<n;i++){l+=.22*((Math.random()*2-1)-l);d[i]=l*Math.min(1,i/400)*(1-i/n)**3}}
+    c.buffer=b;w.gain.value=.9;room=ac.createGain();room.connect(out);room.connect(c);c.connect(w).connect(out)}
+  return room}
+function voice(f,to,bend,at,up,len,vol,type='sine'){
+  const t=ac.currentTime+.02+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;
+  o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+bend);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+up);g.gain.setTargetAtTime(0,t+up,len/5);
+  o.connect(g).connect(air());o.start(t);o.stop(t+up+len*2)}
+const near=()=>.97+Math.random()*.06;
+const SOFT={
+  drop(h,v){const f=430*h*near();voice(f,f*2.1,.07,0,.008,.16,.16*v);voice(f*1.25,f*2.5,.06,.13+Math.random()*.03,.008,.12,.07*v)},
+  cup(h,v){const f=392*h;[[1,1],[1.004,.7],[2.002,.1]].forEach(([k,a])=>voice(f*k,f*k,.1,0,.22,3.2,.07*a*v))},
+  wood(h,v){const f=400*h*near();voice(f*1.22,f,.04,0,.006,.2,.2*v);voice(f*2.3,f*2,.03,0,.005,.07,.05*v)}};
 function stop(){
   clearTimeout(timer);clearTimeout(gust);kind='';
   if(bed){const b=bed;bed=null;b.g.gain.setTargetAtTime(0,ac.currentTime,.2);setTimeout(()=>{b.src.forEach(s=>{try{s.stop()}catch(e){}});b.g.disconnect()},2500)}}
@@ -73,10 +91,8 @@ function play(k){
 return{NAMES,play,warm,warmAll:()=>TUNES.reduce((p,k)=>p.then(()=>warm(k)),Promise.resolve()),stop,init,set onfail(f){onfail=f},
   chime(){if(init())bowl(523.3,.04,3.5,out)},
   low(){if(init())bowl(392,.03,2.6,out)},
-  // Смена пальцев: большой палец две ноты вниз, мизинец две ноты вверх. Вдох одна тихая
-  thumb(){if(init()){bowl(440,.05,1.4,out);bowl(329.6,.05,1.8,out,.22)}},
-  pinky(){if(init()){bowl(587.3,.045,1.4,out);bowl(784,.045,1.8,out,.22)}},
-  soft(){if(init())bowl(523.3,.018,1.6,out)},
+  // Смена пальцев: для мизинца звук выше, для большого пальца ниже. На вдохе тот же звук совсем тихо
+  thumb(k){if(init())SOFT[k](.62,1)},pinky(k){if(init())SOFT[k](1,1)},soft(k){if(init())SOFT[k](.8,.3)},
   end(){if(init()){bowl(392,.07,6,out);bowl(523.3,.06,7,out,1.4)}},
   suspend(){ac&&ac.suspend().catch(()=>{})},resume(){ac&&ac.resume().catch(()=>{})}}
 })();
