@@ -160,23 +160,27 @@ const reflow=k=>flowId==='mix'?mix(k):flowId==='breath'?breath(k):flow(flowId,k)
 // ---- дыхание
 const sndBar=()=>`<div class="snd" role="group" aria-label="Звук">${Object.entries(Sound.NAMES).map(([k,n])=>`<button data-snd="${k}" aria-pressed="${k===db.snd}">${n}</button>`).join('')}</div>`;
 function brMin(){const s=breathSteps(db.br.n,db.br.p).reduce((a,x)=>a+x.sec,0);return `${plural(db.br.n,'цикл','цикла','циклов')}, около ${plural(Math.round(s/60),'минуты','минут','минут')}`}
+const how=(html,open)=>`<details class="howto"${open?' open':''}><summary>Как делать?</summary><div>${html}</div></details>`;
+const duo=`<div class="duo">${[['breath-thumb','Большой палец закрывает правую ноздрю'],['breath-pinky','Мизинец закрывает левую ноздрю']].map(([p,t])=>`<figure><img src="img/${p}.jpg" alt=""><figcaption>${t}</figcaption></figure>`).join('')}</div>`;
 function breath(keep){
-  const x=BREATH.nadi,y=over.scrollTop;flowId='breath';
-  open(`<div class="pose"><div class="pad"><button class="ghost" data-close>Назад</button><h1 style="font-size:34px;margin:16px 0 8px">Дыхание</h1><h2 style="margin:0 0 8px">${x.n}</h2><p class="soft">${x.about}</p></div>
+  const x=BREATH.nadi,y=over.scrollTop,was=keep&&over.querySelector('.howto')?.open;flowId='breath';
+  open(`<div class="pose"><div class="pad"><button class="ghost" data-close>Назад</button><h1 style="font-size:34px;margin:16px 0 4px">Дыхание</h1><h2 style="margin:0">${x.n}</h2><p class="soft">${x.d}</p></div>
   <section class="now" style="margin-top:18px"><p style="margin-top:0">Сколько циклов</p><div class="mins" role="group" aria-label="Сколько циклов">${[5,8,12].map(n=>`<button data-bn="${n}" aria-pressed="${n===db.br.n}">${n}</button>`).join('')}</div>
   <p>Счёт на вдох и выдох</p><div class="mins" role="group" aria-label="Счёт на вдох и выдох">${PACE.map(([a,o],i)=>`<button data-bo="${i}" aria-pressed="${i===(db.br.p||0)}">${a} и ${o}</button>`).join('')}</div>
+  <p>Звук смены пальцев</p><div class="mins" role="group" aria-label="Звук смены пальцев">${Object.entries(FS).map(([k,n])=>`<button data-fs="${k}" aria-pressed="${k===brSnd()}">${n}</button>`).join('')}</div>
   <p>${brMin()}</p><button class="main wide" data-bhand>Начать</button></section>
-  <div class="pad"><h2 style="margin-top:0">Положение пальцев</h2>${fingers(x)}<div class="duo">${[['breath-thumb','Большой палец закрывает правую ноздрю'],['breath-pinky','Мизинец закрывает левую ноздрю']].map(([p,t])=>`<figure><img src="img/${p}.jpg" alt=""><figcaption>${t}</figcaption></figure>`).join('')}</div><h2>Как делать</h2><ol class="how">${x.how.map(t=>`<li>${t}</li>`).join('')}</ol><p style="margin-top:14px">${x.tip}</p>
+  <div class="pad">${how(`<p>${x.about}</p><ol class="how">${x.how.map(t=>`<li>${t}</li>`).join('')}</ol>${duo}<p style="margin-top:14px">${x.tip}</p>`,was)}
   <dl><dt>Осторожно</dt><dd>${x.care}</dd></dl></div></div>`);
   if(keep)over.scrollTop=y}
-const fingers=x=>`<img class="mudra" src="img/mudra.webp" alt="Правая ладонь: указательный и средний пальцы вместе, безымянный согнут, большой и мизинец свободны"><ul class="hand">${x.hand.map(([n,t,s])=>`<li${s?' class="act"':''}><span><b>${n}</b>${t}</span>${s?`<button class="ghost" data-finger="${s}" aria-label="Послушать звук: ${n.toLowerCase()}">Звук</button>`:''}</li>`).join('')}</ul>`;
 const FS={drop:'Капля',cup:'Чаша',wood:'Дерево'},brSnd=()=>FS[db.br.s]?db.br.s:'drop';
+const fingers=x=>`<ul class="hand">${x.hand.map(([n,t,s])=>`<li${s?' class="act"':''}><span><b>${n}</b>${t}</span>${s?`<button class="ghost" data-finger="${s}" aria-label="Послушать звук: ${n.toLowerCase()}">Звук</button>`:''}</li>`).join('')}</ul>`;
 // Сначала спокойно ставим пальцы, занятие начинается по кнопке
 function handScreen(){
-  open(`<div class="pose"><div class="pad"><button class="ghost" data-breath>Назад</button><h1 style="font-size:34px;margin:16px 0 8px">Сначала пальцы</h1><p class="soft">Подними правую руку к лицу и поставь пальцы так.</p>${fingers(BREATH.nadi)}
-  <p style="margin:16px 0 18px">Перед каждым выдохом пальцы меняются, и ты услышишь мягкий звук: для мизинца выше, для большого пальца ниже. На вдохе пальцы остаются на месте, и звука нет. Можно закрыть глаза.</p>
-  <p>Звук смены пальцев</p><div class="chips" role="group" aria-label="Звук смены пальцев" style="margin:8px 0 22px">${Object.entries(FS).map(([k,n])=>`<button data-fs="${k}" aria-pressed="${k===brSnd()}">${n}</button>`).join('')}</div>
-  <button class="main wide" data-bgo>Пальцы на месте, начать</button></div></div>`)}
+  open(`<div class="pose"><div class="pad"><button class="ghost" data-breath>Назад</button><h1 style="font-size:34px;margin:16px 0 8px">Поставь пальцы</h1>
+  <img class="mudra" src="img/mudra.webp" alt="Правая ладонь: указательный и средний пальцы вместе, безымянный согнут, большой и мизинец свободны">
+  <p class="soft" style="text-align:center;margin:12px 0 18px">Правая рука, указательный и средний пальцы между бровями</p>
+  <button class="main wide" data-bgo>Начать дыхание</button>
+  ${how(fingers(BREATH.nadi)+duo+'<p style="margin-top:14px">Перед каждым выдохом пальцы меняются, и ты услышишь звук: для мизинца выше, для большого пальца ниже. На вдохе пальцы остаются на месте, и звука нет. Можно закрыть глаза.</p>')}</div></div>`)}
 function startBreath(){
   Sound.play(db.snd);wake(true);Sound.warmAll();
   const steps=breathSteps(db.br.n,db.br.p);

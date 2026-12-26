@@ -208,3 +208,10 @@ main{position:relative}
 .mudra{width:min(230px,62%);aspect-ratio:1;margin:16px auto 0;border-radius:18px;background:#fef0e0}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.duo figure{margin-top:14px}.duo figcaption{line-height:1.35}
 @media (max-height:680px){.face{height:26vh}.br .w{font-size:17px}.br .talk h2{font-size:26px}}
+.howto{margin-top:18px;border:1.5px solid var(--line);border-radius:14px;background:var(--card)}
+.howto summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 18px;font-weight:500;cursor:pointer}
+.howto summary::-webkit-details-marker{display:none}
+.howto summary::after{content:"";width:9px;height:9px;border:solid var(--leaf);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+.howto[open] summary::after{transform:translateY(2px) rotate(225deg)}
+.howto summary:focus-visible{outline:3px solid var(--wood);outline-offset:2px;border-radius:12px}
+.howto>div{padding:0 18px 18px}.howto .hand li{background:#0f1a1266}
