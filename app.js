@@ -49,7 +49,7 @@ home(){
   <section class="now"><div class="pick"><img ${th(s.img)} alt="${esc(title(s.img))}"><div><h2>${s.n}</h2><p>${s.d}</p></div></div>
   <div class="mins" role="group" aria-label="Длительность">${[5,10,20].map(m=>`<button data-min="${m}" aria-pressed="${m===db.min}">${m} мин</button>`).join('')}</div>
   <button class="main wide" data-go="${c}">Начать</button>${tuneBtn()}</section>
-  <div class="pad"><h2 style="margin-top:0">Другие занятия</h2><div class="list"><button class="row" data-mix><img ${th('dog')} alt=""><span><h3>Смешанная практика</h3><small>Выбери темы, а «Хвоя» соберёт из них занятие с плавными переходами</small></span></button><button class="row" data-breath><img ${th('siddha')} alt=""><span><h3>Дыхание</h3><small>${BREATH.nadi.n}. ${BREATH.nadi.d}</small><small>${brMin()}</small></span></button>${Object.entries(SETS).filter(([k])=>k!==c).sort(([a],[b])=>c==='pm'||c==='night'?(b==='moon')-(a==='moon'):0).map(([k,x])=>`<button class="row" data-go="${k}"><img ${th(x.img)} alt=""><span><h3>${x.n}</h3><small>${x.d}</small><small>${fitsMe(k,db.min)?db.min+' мин':'Сейчас не подходит'}</small></span></button>`).join('')}</div>
+  <div class="pad"><h2 style="margin-top:0">Другие занятия</h2><div class="list"><button class="row" data-mix><img ${th('dog')} alt=""><span><h3>Смешанная практика</h3><small>Выбери темы, а «Хвоя» соберёт из них занятие с плавными переходами</small></span></button><button class="row" data-breath><img ${th('breath-thumb')} alt=""><span><h3>Дыхание</h3><small>${BREATH.nadi.n}. ${BREATH.nadi.d}</small><small>${brMin()}</small></span></button>${Object.entries(SETS).filter(([k])=>k!==c).sort(([a],[b])=>c==='pm'||c==='night'?(b==='moon')-(a==='moon'):0).map(([k,x])=>`<button class="row" data-go="${k}"><img ${th(x.img)} alt=""><span><h3>${x.n}</h3><small>${x.d}</small><small>${fitsMe(k,db.min)?db.min+' мин':'Сейчас не подходит'}</small></span></button>`).join('')}</div>
   <p class="soft" style="margin-top:20px">Двигайся мягко и не терпи боль: если больно, выйди из позы. При травмах, болезнях или беременности сначала посоветуйся с врачом.</p></div>`},
 poses(){
   return `<div class="pad"><h1>Позы</h1><p class="soft">Нажми на позу, чтобы узнать, как её делать и как облегчить.</p>
@@ -166,10 +166,10 @@ function breath(keep){
   <section class="now" style="margin-top:18px"><p style="margin-top:0">Сколько циклов</p><div class="mins" role="group" aria-label="Сколько циклов">${[5,8,12].map(n=>`<button data-bn="${n}" aria-pressed="${n===db.br.n}">${n}</button>`).join('')}</div>
   <p>Счёт на вдох и выдох</p><div class="mins" role="group" aria-label="Счёт на вдох и выдох">${[4,6].map(o=>`<button data-bo="${o}" aria-pressed="${o===db.br.o}">${IN} и ${o}</button>`).join('')}</div>
   <p>${brMin()}</p><button class="main wide" data-bhand>Начать</button></section>
-  <div class="pad"><h2 style="margin-top:0">Положение пальцев</h2>${fingers(x)}<h2>Как делать</h2><ol class="how">${x.how.map(t=>`<li>${t}</li>`).join('')}</ol><p style="margin-top:14px">${x.tip}</p>
+  <div class="pad"><h2 style="margin-top:0">Положение пальцев</h2>${fingers(x)}<div class="duo">${[['breath-thumb','Большой палец закрывает правую ноздрю'],['breath-pinky','Мизинец закрывает левую ноздрю']].map(([p,t])=>`<figure><img src="img/${p}.jpg" alt=""><figcaption>${t}</figcaption></figure>`).join('')}</div><h2>Как делать</h2><ol class="how">${x.how.map(t=>`<li>${t}</li>`).join('')}</ol><p style="margin-top:14px">${x.tip}</p>
   <dl><dt>Осторожно</dt><dd>${x.care}</dd></dl></div></div>`);
   if(keep)over.scrollTop=y}
-const fingers=x=>`<ul class="hand">${x.hand.map(([n,t,s])=>`<li${s?' class="act"':''}><span><b>${n}</b>${t}</span>${s?`<button class="ghost" data-finger="${s}" aria-label="Послушать звук: ${n.toLowerCase()}">Звук</button>`:''}</li>`).join('')}</ul>`;
+const fingers=x=>`<img class="mudra" src="img/mudra.webp" alt="Правая ладонь: указательный и средний пальцы вместе, безымянный согнут, большой и мизинец свободны"><ul class="hand">${x.hand.map(([n,t,s])=>`<li${s?' class="act"':''}><span><b>${n}</b>${t}</span>${s?`<button class="ghost" data-finger="${s}" aria-label="Послушать звук: ${n.toLowerCase()}">Звук</button>`:''}</li>`).join('')}</ul>`;
 // Сначала спокойно ставим пальцы, занятие начинается по кнопке
 function handScreen(){
   open(`<div class="pose"><div class="pad"><button class="ghost" data-breath>Назад</button><h1 style="font-size:34px;margin:16px 0 8px">Сначала пальцы</h1><p class="soft">Подними правую руку к лицу и поставь пальцы так.</p>${fingers(BREATH.nadi)}
@@ -179,15 +179,15 @@ function startBreath(){
   Sound.play(db.snd);Sound.low();wake(true);Sound.warmAll();
   const steps=breathSteps(db.br.n,db.br.o);
   P={name:BREATH.nadi.n,steps,i:0,left:steps[0].sec*1000,run:true,last:performance.now(),spent:0,br:true};
-  open(`<div class="play br"><button class="x" data-quit>Закончить</button><p class="cyc"></p>
-  <div class="air"><p class="nos" data-n="l"><i></i>Левая<small></small></p><div class="orb"><i></i><b role="timer"></b></div><p class="nos" data-n="r"><i></i>Правая<small></small></p></div>
-  <div class="talk"><h2 aria-live="polite"></h2><p class="w"></p><p class="cue"></p></div><div class="bar"><i></i></div>
+  open(`<div class="play br"><button class="x" data-quit>Закончить</button>
+  <div class="face">${['thumb','pinky'].map(f=>`<img data-f="${f}" src="img/breath-${f}-face.webp" alt="">`).join('')}</div><div class="air"><div class="orb"><i></i><b role="timer"></b></div></div>
+  <div class="talk"><p class="cyc"></p><h2 aria-live="polite"></h2><p class="w"></p><p class="cue"></p></div><div class="bar"><i></i></div>
   <div class="ctl one"><button class="big" data-pause>Пауза</button></div>${sndBar()}</div>`);
   paint();P.iv=setInterval(tick,100)}
 function paintBreath(){
   const s=P.steps[P.i],q=x=>over.querySelector(x);
   q('.cyc').textContent=s.pre?BREATH.nadi.n:`Цикл ${s.c} из ${s.n}`;q('.talk h2').textContent=s.t;q('.w').textContent=s.w;q('.cue').textContent=s.f;const f=q('.cue');f.classList.remove('flash');if(s.finger){void f.offsetWidth;f.classList.add('flash')}
-  over.querySelectorAll('.nos').forEach(n=>{const on=!s.pre&&n.dataset.n===s.s;n.classList.toggle('on',on);n.querySelector('small').textContent=on?'открыта':n.dataset.n==='r'?(s.pre?'':'большой палец'):s.pre?'':'мизинец'});
+  over.querySelectorAll('.face img').forEach(n=>n.classList.toggle('on',n.dataset.f===(s.s==='r'?'pinky':'thumb')));
   tock()}
 function tockBreath(){
   const s=P.steps[P.i],k=Math.min(1,1-P.left/(s.sec*1000)),e=(1-Math.cos(Math.PI*k))/2,v=s.pre?0:s.k==='in'?e:1-e;
