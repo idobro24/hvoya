@@ -49,7 +49,7 @@ home(){
   <section class="now"><div class="pick"><img ${th(s.img)} alt="${esc(title(s.img))}"><div><h2>${s.n}</h2><p>${s.d}</p></div></div>
   <div class="mins" role="group" aria-label="Длительность">${[5,10,20].map(m=>`<button data-min="${m}" aria-pressed="${m===db.min}">${m} мин</button>`).join('')}</div>
   <button class="main wide" data-go="${c}">Начать</button>${tuneBtn()}</section>
-  <div class="pad"><h2 style="margin-top:0">Другие занятия</h2><div class="list"><button class="row" data-mix><img ${th('dog')} alt=""><span><h3>Смешанная практика</h3><small>Выбери темы, а «Хвоя» соберёт из них занятие с плавными переходами</small></span></button><button class="row" data-breath><img ${th('breath-thumb')} alt=""><span><h3>Дыхание</h3><small>${BREATH.nadi.n}. ${BREATH.nadi.d}</small><small>${brMin()}</small></span></button>${Object.entries(SETS).filter(([k])=>k!==c).sort(([a],[b])=>c==='pm'||c==='night'?(b==='moon')-(a==='moon'):0).map(([k,x])=>`<button class="row" data-go="${k}"><img ${th(x.img)} alt=""><span><h3>${x.n}</h3><small>${x.d}</small><small>${fitsMe(k,db.min)?db.min+' мин':'Сейчас не подходит'}</small></span></button>`).join('')}</div>
+  <div class="pad"><h2 style="margin-top:0">Другие занятия</h2><div class="list"><button class="row" data-mix><img ${th('dog')} alt=""><span><h3>Смешанная практика</h3><small>Выбери темы, а «Хвоя» соберёт из них занятие с плавными переходами</small></span></button><button class="row" data-breath><img ${th('breath-thumb')} alt=""><span><h3>Дыхание</h3><small>${BREATH.nadi.n}. ${BREATH.nadi.d}</small><small>${brMin()}</small></span></button><button class="row" data-listen><img ${th('forest')} alt=""><span><h3>Звуки</h3><small>Лес, дождь, чаши и музыка. Можно просто слушать, без практики</small></span></button>${Object.entries(SETS).filter(([k])=>k!==c).sort(([a],[b])=>c==='pm'||c==='night'?(b==='moon')-(a==='moon'):0).map(([k,x])=>`<button class="row" data-go="${k}"><img ${th(x.img)} alt=""><span><h3>${x.n}</h3><small>${x.d}</small><small>${fitsMe(k,db.min)?db.min+' мин':'Сейчас не подходит'}</small></span></button>`).join('')}</div>
   <p class="soft" style="margin-top:20px">Двигайся мягко и не терпи боль: если больно, выйди из позы. При травмах, болезнях или беременности сначала посоветуйся с врачом.</p></div>`},
 poses(){
   return `<div class="pad"><h1>Позы</h1><p class="soft">Нажми на позу, чтобы узнать, как её делать и как облегчить.</p>
@@ -79,7 +79,7 @@ function render(top){
   document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   if(top)scrollTo(0,0)}
 function open(html){over.innerHTML=html;over.hidden=false;over.scrollTop=0;document.body.style.overflow='hidden';document.body.classList.add('deep')}
-function close(){over.hidden=true;over.innerHTML='';document.body.style.overflow='';document.body.classList.remove('deep')}
+function close(){hush();over.hidden=true;over.innerHTML='';document.body.style.overflow='';document.body.classList.remove('deep')}
 function ask(h,p,btns){sheet.innerHTML=`<div role="dialog" aria-modal="true"><h2>${h}</h2><p>${p}</p>${btns.map((b,i)=>`<button class="${i?'ghost':'main'}" data-ask="${i}">${b[0]}</button>`).join('')}</div>`;
   sheet.hidden=false;sheet.onclick=e=>{const b=e.target.closest('[data-ask]');if(b){sheet.hidden=true;btns[b.dataset.ask][1]()}};sheet.querySelector('button').focus()}
 
@@ -94,7 +94,8 @@ function welcome(){
   ask('Добро пожаловать в «Хвою»','Это тихое место для йоги дома. Выбери занятие на 5, 10 или 20 минут, включи лес или музыку и повторяй за картинками. Гонг подскажет, когда сменить позу.<br><br>Двигайся мягко и не терпи боль. При травмах, болезнях или беременности сначала посоветуйся с врачом.',[['Войти в лес',done],['Как пользоваться',()=>{done();info()}]]);
   sheet.firstChild.classList.add('hello');sheet.firstChild.insertAdjacentHTML('afterbegin','<img src="icon-192.png" alt="" width="96" height="96">');sheet.firstChild.tabIndex=-1;sheet.firstChild.focus()}
 // ---- Что нового. Открывается сам один раз после обновления. Для следующего выпуска поменяйте id и список
-const NEWS={id:1,list:[
+const NEWS={id:2,list:[
+ {t:'Звуки',d:'Лес, дождь, чаши, глюкофон и калимбу теперь можно просто слушать, без практики.',img:'forest',b:'Послушать',go:'listen'},
  {t:'Дыхание',d:'Нади Шодхана, попеременное дыхание через левую и правую ноздрю. Лист показывает вдох и выдох, а звук подсказывает, когда менять пальцы.',img:'breath-thumb',b:'Попробовать',go:'breath'},
  {t:'Беречь себя',d:'Отметь поясницу, шею, колени, запястья, давление или беременность. Неподходящие позы заменятся на более мягкие.',img:'child',b:'Отметить',go:'tune'},
  {t:'Время на смену позы',d:'Перед каждой позой есть пауза, чтобы спокойно в неё войти: 5 или 10 секунд. Её можно выключить.',img:'step'},
@@ -116,7 +117,7 @@ function info(){
   <h3>Связь</h3><p>Есть идея или что-то не работает? Напиши мне.</p>
   <a class="main tg" href="https://t.me/${TG}" target="_blank" rel="noopener">Написать в Telegram</a>
   <h3>Как пользоваться</h3>
-  <ul><li><b>Занятия.</b> Выбери готовое или смешанную практику и время: 5, 10 или 20 минут.</li><li><b>Беречь себя.</b> Отметь, что нужно беречь, и выбери паузу на смену позы.</li><li><b>Дыхание.</b> На вдохе прожилки листа наполняются светом, на выдохе зеленеют, а звук подсказывает, когда менять пальцы.</li><li><b>Позы.</b> Найди позу по названию или выбери раздел. Нажми на неё: там написано, как её делать, как облегчить и кому не подойдёт.</li><li><b>Мои.</b> Собери свой комплекс из любых поз.</li><li><b>Дни.</b> Здесь отмечаются твои занятия.</li><li><b>Звук.</b> Меняется внизу экрана во время занятия.</li></ul>
+  <ul><li><b>Занятия.</b> Выбери готовое или смешанную практику и время: 5, 10 или 20 минут.</li><li><b>Беречь себя.</b> Отметь, что нужно беречь, и выбери паузу на смену позы.</li><li><b>Дыхание.</b> На вдохе прожилки листа наполняются светом, на выдохе зеленеют, а звук подсказывает, когда менять пальцы.</li><li><b>Позы.</b> Найди позу по названию или выбери раздел. Нажми на неё: там написано, как её делать, как облегчить и кому не подойдёт.</li><li><b>Мои.</b> Собери свой комплекс из любых поз.</li><li><b>Дни.</b> Здесь отмечаются твои занятия.</li><li><b>Звук.</b> Меняется внизу экрана во время занятия. Просто послушать можно в «Занятиях», раздел «Звуки».</li></ul>
   <h3>Твои записи</h3><p>Хранятся только на этом телефоне и никуда не отправляются. Если удалить приложение, они исчезнут.</p>
   <h3>Береги себя</h3><p>Не терпи боль. При травмах, болезнях или беременности сначала посоветуйся с врачом. Позы для опытных осваивай с инструктором.</p>
   <button class="ghost" data-news>Что нового</button><button class="ghost" data-ask="0">Закрыть</button><p class="ver">@${TG}. Версия ${VER}</p></div>`;
@@ -187,6 +188,19 @@ function breath(keep){
   <div class="pad">${how(`<p>${x.about}</p><ol class="how">${x.how.map(t=>`<li>${t}</li>`).join('')}</ol>${duo}<p style="margin-top:14px">${x.tip}</p>`,was)}
   <dl><dt>Осторожно</dt><dd>${x.care}</dd></dl></div></div>`);
   if(keep)over.scrollTop=y}
+// ---- просто слушать, без практики. Звук для занятий при этом не меняется
+const HEAR={forest:'Шелест листьев и пение птиц',rain:'Ровный шум дождя',bowls:'Редкий долгий звон',tongue:'Спокойная мелодия',kalimba:'Спокойная мелодия'};
+let hear='';
+const hearRows=()=>over.querySelectorAll('[data-hear]').forEach(b=>{const k=b.dataset.hear,on=k===hear;b.setAttribute('aria-pressed',on);b.querySelector('small').textContent=on?'Играет':HEAR[k]});
+function hush(){if(!hear)return;hear='';Sound.hush();wake(false)}
+function listen(){
+  Sound.warmAll();
+  open(`<div class="pose"><div class="pad"><button class="ghost" data-close>Назад</button><h1 style="font-size:34px;margin:16px 0 8px">Звуки</h1><p class="soft">Включи и просто слушай. Нажми ещё раз, чтобы выключить.</p>
+  <div class="hear" role="group" aria-label="Звуки">${Object.keys(HEAR).map(k=>`<button data-hear="${k}" aria-pressed="false"><i aria-hidden="true"></i><span><b>${Sound.NAMES[k]}</b><small>${HEAR[k]}</small></span></button>`).join('')}</div>
+  <p class="soft" style="margin-top:18px">Пока звук играет, экран не гаснет. Если выйти отсюда, звук плавно затихнет.</p></div></div>`)}
+function hearTap(k){
+  if(k===hear)hush();else{if(!hear)wake(true);hear=k;Sound.play(k)}
+  hearRows()}
 const FS={drop:'Капля',cup:'Чаша',wood:'Дерево'},brSnd=()=>FS[db.br.s]?db.br.s:'drop';
 const fingers=x=>`<ul class="hand">${x.hand.map(([n,t,s])=>`<li${s?' class="act"':''}><span><b>${n}</b>${t}</span>${s?`<button class="ghost" data-finger="${s}" aria-label="Послушать звук: ${n.toLowerCase()}">Звук</button>`:''}</li>`).join('')}</ul>`;
 // Сначала спокойно ставим пальцы, занятие начинается по кнопке
@@ -277,7 +291,9 @@ function builder(keep){
 
 // ---- занятие
 let P=null,lock=null;
-Sound.onfail=k=>{const b=over.querySelector(`[data-snd=${k}]`);if(b){b.textContent='Нет сети';setTimeout(()=>{b.textContent=Sound.NAMES[k]},4000)}};
+Sound.onfail=k=>{
+  if(hear===k){hush();hearRows();const t=over.querySelector(`[data-hear=${k}] small`);if(t){t.textContent='Нет сети, попробуй позже';setTimeout(()=>{if(hear!==k)t.textContent=HEAR[k]},4000)}return}
+  const b=over.querySelector(`[data-snd=${k}]`);if(b){b.textContent='Нет сети';setTimeout(()=>{b.textContent=Sound.NAMES[k]},4000)}};
 const wake=async on=>{try{if(on)lock=await navigator.wakeLock.request('screen');else{await lock?.release();lock=null}}catch(e){}};
 function start(name,steps){
   steps=withPre(steps);
@@ -337,7 +353,7 @@ function quit(){
   b.push([P.spent>=60000?'Закончить без записи':'Закончить',leave]);
   ask('Закончить занятие?',P.spent>=60000?'Можно остановиться в любой момент, это тоже считается.':'Можно вернуться, когда захочется.',b)}
 addEventListener('scroll',()=>document.body.classList.toggle('down',scrollY>140),{passive:true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&P&&P.run&&sheet.hidden)pause(true)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&P&&P.run&&sheet.hidden)pause(true);if(!document.hidden&&hear){Sound.resume();wake(true)}});
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.dataset.ask)return;const d=b.dataset,has=k=>k in d;
@@ -347,9 +363,11 @@ document.addEventListener('click',e=>{
   else if(has('min')){db.min=+d.min;save();render();if(!over.hidden)reflow(1)}
   else if(has('info'))info();
   else if(has('news')){sheet.hidden=true;sheet.onclick=null;news()}
-  else if(has('newgo')){const g=d.newgo;close();if(g==='poses')tab='poses';render(true);if(g==='breath')breath();if(g==='tune')tune()}
+  else if(has('newgo')){const g=d.newgo;close();if(g==='poses')tab='poses';render(true);if(g==='breath')breath();if(g==='listen')listen();if(g==='tune')tune()}
   else if(has('tune'))tune();
   else if(has('breath'))breath();
+  else if(has('listen'))listen();
+  else if(has('hear'))hearTap(d.hear);
   else if(has('bn')||has('bo')){has('bn')?db.br.n=+d.bn:db.br.p=+d.bo;save();breath(1)}
   else if(has('bhand'))handScreen();
   else if(has('finger'))Sound[d.finger](brSnd());
